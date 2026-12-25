@@ -1,6 +1,6 @@
 // 每一頁共用的頁首、深淺色、走法小點和朗讀。
 import { openStore } from './store.js';
-import { pieceSVG } from './pieces.js';
+import { face } from './sheep.js';
 
 export const store = openStore();
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,7 +10,7 @@ const HOUSE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=
 // home：有給就顯示家的圖示和「首頁」；onHelp：有給就多一個「怎麼用」
 export function header(host, { home = null, links = [], onHelp = null } = {}) {
   host.className = 'top';
-  host.innerHTML = `${home ? `<a class="home" href="${home}" data-tab="home">${HOUSE}<span>首頁</span></a>` : `<a class="home" href="./">${pieceSVG('pawn')}<span>將棋探險隊</span></a>`}
+  host.innerHTML = `${home ? `<a class="home" href="${home}" data-tab="home">${HOUSE}<span>首頁</span></a>` : `<a class="home" href="./">${face()}<span>將棋探險隊</span></a>`}
     <nav aria-label="主要功能">${links.map(l => `<a href="${l.href}" data-tab="${l.tab || ''}">${l.name}</a>`).join('')}</nav>
     <div class="tools"><button type="button" data-tool="dots" aria-pressed="true">走法小點</button><button type="button" data-tool="theme"></button>${onHelp ? '<button type="button" class="ask-help" data-tool="help">怎麼用</button>' : ''}</div>`;
   host.querySelector('[data-tool="help"]')?.addEventListener('click', onHelp);

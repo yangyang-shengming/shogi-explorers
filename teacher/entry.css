@@ -1,8 +1,6 @@
 /* 入口：門簾封面、發亮導覽、第零章。門簾固定用藍染色，深色模式也一樣。 */
 .bubble { display: grid; gap: .7rem; align-content: start; padding: 1.2rem 1.4rem; background: var(--panel); border: 2px solid var(--line); border-radius: 18px; }
-.host-name { font-weight: 800; color: var(--accent); }
 .host-say { font-size: 1.15rem; line-height: 1.6; text-wrap: pretty; }
-.host-face { display: block; width: 84px; aspect-ratio: 1; flex: none; align-self: center; border-radius: 50%; background: #cfdcae; }
 .bubble .row-btns { align-items: center; }
 .bubble .plain { font-size: .95rem; }
 .bubble .plain:first-child { margin-left: -.6em; }

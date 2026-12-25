@@ -41,7 +41,7 @@ select { width: auto; min-height: 44px; }
 /* 頁首下緣像榻榻米的布邊 */
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.4rem; padding: .7rem clamp(1rem, 4vw, 2.5rem); background: var(--panel); border-bottom: 7px solid var(--accent); }
 .home { display: flex; align-items: center; gap: .5rem; color: var(--ink); font-weight: 800; font-size: 1.15rem; text-decoration: none; }
-.home svg { width: 34px; }
+.home svg { width: 40px; }
 .home .icon { width: 28px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .home[aria-current] { color: var(--accent); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em; }
 .tools .ask-help { border-color: var(--accent); color: var(--accent); }
@@ -118,6 +118,15 @@ main > * { min-width: 0; }
 .work > .panel > .plain { justify-self: start; margin-left: -.6em; }
 .work .board-host { --maxh: max(400px, 100dvh - 275px); }
 .ask-text { font-size: 1.15rem; }
+
+/* 羊羊老師 */
+.host-face { display: block; width: 84px; aspect-ratio: 1; flex: none; align-self: center; border-radius: 50%; background: #cfdcae; }
+.host-name { font-weight: 800; color: var(--accent); }
+.asker { display: flex; gap: .9rem; align-items: start; }
+.asker .host-face { width: 76px; }
+.asker .host-name { font-size: .95rem; }
+.asker > div { min-width: 0; }
+
 .turn { font-size: 1.2rem; font-weight: 800; }
 .turn.alert { color: var(--red); }
 .say { color: var(--red); font-weight: 700; }

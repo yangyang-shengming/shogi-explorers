@@ -1,8 +1,9 @@
-// 簡報左邊的畫面：故事場景、班規、口號。棋子長出眼睛和腳，就是故事裡的角色。
+// 簡報左邊的畫面：故事場景、班規、口號。第 1 堂的角色是長出眼睛和腳的棋子，第 2 堂是抱著棋子的羊。
 import { GLYPHS } from '../shared/glyphs.js';
 import { WAYS, pieceSVG } from '../shared/pieces.js';
 import { NAMES } from '../shared/rules.js';
 import { phrase } from '../shared/phrase.js';
+import { lamb } from '../shared/sheep.js';
 
 const INK = '#33283a';
 const EYES = {
@@ -29,13 +30,14 @@ const MOON = '<circle cx="610" cy="120" r="50" fill="#fff3c4"/><circle cx="588" 
 const grid = body => `<svg class="scene" viewBox="0 0 800 600" aria-hidden="true"><rect width="800" height="600" rx="22" fill="#e8bd72"/><path d="M160 0v600M320 0v600M480 0v600M640 0v600M0 200h800M0 400h800" stroke="#4a3314" stroke-width="3"/>${body}</svg>`;
 
 const SCENES = {
-  alone: () => field('night', `${hero(360, 420, 2.1, 'worry', { word: '玉' })}${hero(580, 470, 1.2, 'brave')}${say(360, 232, '？', 56)}`, MOON),
-  gold: () => field('day', `${hero(350, 405, 2.3, 'brave', { word: '金' })}${hero(570, 478, 1.15, 'wow')}`),
-  silver: () => field('day', `<path d="M205 520 260 468 315 520" fill="none" stroke="#27468a" stroke-width="11" stroke-linecap="round" stroke-dasharray="2 22"/>${hero(410, 415, 2.05, 'happy', { word: '銀', lean: 9 })}${hero(610, 478, 1.15, 'happy')}`),
-  goldgap: () => grid(`${hero(400, 292, 1.5, 'worry', { word: '金' })}${flat(560, 500, true, 1.25)}${say(400, 118, '？', 56)}`),
-  silvergap: () => grid(`${hero(400, 292, 1.5, 'wow', { word: '銀' })}${flat(240, 300, true, 1.25)}${flat(560, 300, true, 1.25)}${flat(400, 506, true, 1.15)}`),
-  argue: () => field('dusk', `${hero(265, 430, 1.95, 'brave', { word: '金', lean: 6 })}${hero(535, 430, 1.95, 'brave', { word: '銀', lean: -6 })}${say(400, 235, '！', 60)}`),
-  team: () => field('night', `${hero(400, 402, 1.9, 'happy', { word: '玉' })}${hero(205, 450, 1.6, 'brave', { word: '銀' })}${hero(595, 450, 1.6, 'brave', { word: '金' })}`, MOON),
+  // 第 2 堂：每隻羊抱著自己的棋子
+  alone: () => field('night', `${lamb(350, 425, 2.05, 'worry', { word: '玉' })}${lamb(580, 484, 1.2, 'brave')}${say(350, 196, '？', 56)}`, MOON),
+  gold: () => field('day', `${lamb(345, 415, 2.25, 'brave', { word: '金' })}${lamb(585, 486, 1.15, 'wow')}`),
+  silver: () => field('day', `<path d="M175 520 230 468 285 520" fill="none" stroke="#27468a" stroke-width="11" stroke-linecap="round" stroke-dasharray="2 22"/>${lamb(405, 425, 2.05, 'happy', { word: '銀', lean: 8 })}${lamb(620, 486, 1.15, 'happy')}`),
+  goldgap: () => grid(`${lamb(400, 312, 1.35, 'worry', { word: '金' })}${flat(560, 500, true, 1.25)}${say(400, 128, '？', 56)}`),
+  silvergap: () => grid(`${lamb(400, 312, 1.35, 'wow', { word: '銀' })}${flat(240, 300, true, 1.25)}${flat(560, 300, true, 1.25)}${flat(400, 506, true, 1.15)}`),
+  argue: () => field('dusk', `${lamb(255, 440, 1.95, 'brave', { word: '金', lean: 5 })}${lamb(545, 440, 1.95, 'brave', { word: '銀', lean: -5 })}${say(400, 215, '！', 60)}`),
+  team: () => field('night', `${lamb(400, 410, 1.9, 'happy', { word: '玉' })}${lamb(195, 458, 1.6, 'brave', { word: '銀' })}${lamb(605, 458, 1.6, 'brave', { word: '金' })}`, MOON),
   dawn: () => field('dawn', hero(400, 442, 1.75, 'worry') + hero(238, 468, .95, 'happy') + hero(150, 486, .95, 'happy'), '<circle cx="400" cy="300" r="84" fill="#f7a45c"/><circle cx="400" cy="300" r="112" fill="#f7a45c" opacity=".25"/>'),
   same: () => grid(`${[80, 240, 400, 560, 720].map(x => flat(x, 104, true, 1.25)).join('')}${[80, 240, 560, 720].map(x => flat(x, 496, false, 1.25)).join('')}${hero(400, 470, 1.55, 'worry')}${say(400, 290, '？', 60)}`),
   elder: () => field('day', `${hero(300, 430, 2, 'old')}${hero(560, 470, 1.35, 'wow')}<path d="M256 318 300 330l44-12" fill="none"/><path d="M226 356 300 326l74 30" fill="none" stroke="#ffd45e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 302v-34M252 314l-20-28M348 314l20-28" stroke="#ffd45e" stroke-width="9" stroke-linecap="round"/>`),

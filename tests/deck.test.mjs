@@ -4,6 +4,8 @@ import { buildDeck, cleanClass, groups, LIMITS } from '../content/deck.js';
 import { STORY, GUARDS } from '../content/story.js';
 import { LESSONS, PUZZLES } from '../content/lessons.js';
 import { GAMES } from '../play/duel.js';
+import { scene } from '../teacher/scenes.js';
+import { GLYPHS } from '../shared/glyphs.js';
 import { HELP, TOUR } from '../content/welcome.js';
 import { words } from '../shared/phrase.js';
 
@@ -79,4 +81,10 @@ test('「怎麼用」每個功能都有步驟和說明', () => {
   assert.equal(new Set(items.map(i => i.name)).size, items.length);
   for (const i of items) { assert.ok(i.about && i.steps.length, i.name); for (const s of i.steps) assert.ok(s.say && s.at && s.target, i.name); }
   assert.ok(TOUR.some(s => s.target?.startsWith('.help-panel')), '導覽要教人怎麼再打開');
+});
+
+test('故事的每一幕都有畫面，羊抱的棋子和故事說的一樣', () => {
+  for (const s of [...STORY, ...GUARDS]) assert.doesNotMatch(scene(s.id), /undefined|NaN/, s.id);
+  const holds = { alone: '玉歩', gold: '金歩', silver: '銀歩', goldgap: '金', silvergap: '銀', argue: '金銀', team: '玉銀金' };
+  for (const s of GUARDS) for (const w of holds[s.id]) assert.ok(scene(s.id).includes(GLYPHS[w]), `${s.title}：${w}`);
 });

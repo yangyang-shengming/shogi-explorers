@@ -1,5 +1,7 @@
 import { header, store, esc, speak, canSpeak, day } from '../shared/site.js';
 import { pieceSVG } from '../shared/pieces.js';
+import { face } from '../shared/sheep.js';
+import { HOST } from '../content/welcome.js';
 import { PUZZLES, LESSONS } from '../content/lessons.js';
 import { mountPuzzle } from '../shared/puzzle.js';
 import { mountMatch } from '../shared/match.js';
@@ -19,6 +21,8 @@ const READY = LESSONS.filter(l => l.ready);
 const solvedAll = l => PUZZLES.filter(p => p.lesson === l).every(p => store.progress()[p.id]);
 // 同一頁裡換一堂、換一種遊戲
 const tabs = (label, items) => `<nav class="tabs" aria-label="${label}">${items.map(i => `<a href="${i.href}" ${i.on ? 'aria-current="true"' : ''}>${i.name}${i.done ? '<b>完成</b>' : ''}</a>`).join('')}</nav>`;
+// 羊羊老師的表情跟著孩子的答案變。答錯時是一起想，不是難過
+const MOOD = { info: 'ask', yes: 'cheer', no: 'wow' };
 const FAIL = '這台裝置存不下紀錄，先用「存成檔案」備份。';
 
 // ── 練習 ──
@@ -31,18 +35,18 @@ function practice(id) {
   main.innerHTML = `${tabs('選一堂', READY.map(l => ({ href: `#practice/${(PUZZLES.find(p => p.lesson === l.id && !store.progress()[p.id]) || PUZZLES.find(p => p.lesson === l.id)).id}`, name: `第 ${l.id} 堂`, on: l === lesson, done: solvedAll(l.id) })))}<h1>${lesson.title}</h1>
     <ol class="chips">${list.map((p, i) => `<li><a href="#practice/${p.id}" ${p === puzzle ? 'aria-current="step"' : ''} class="${store.progress()[p.id] ? 'done' : ''}" aria-label="第 ${i + 1} 題 ${p.title}${store.progress()[p.id] ? '，完成了' : ''}">${i + 1}</a></li>`).join('')}</ol>
     <div class="work"><div class="board-host"></div><section class="panel">
-      <h2>${puzzle.title}</h2><p class="ask-text">${phrase(puzzle.say)}</p>
+      <h2>${puzzle.title}</h2><div class="asker"><span class="asker-face">${face('ask')}</span><div><p class="host-name">${HOST}</p><p class="ask-text">${phrase(puzzle.say)}</p></div></div>
       ${canSpeak ? '<button type="button" class="plain" data-do="speak">唸給我聽</button>' : ''}
       <div class="quiz"></div><p class="feedback" aria-live="polite"></p>
       <div class="row-btns"><button type="button" data-do="again">重來一次</button><a class="button strong next" hidden></a></div></section></div>`;
   const q = s => main.querySelector(s);
-  const tell = (text, tone = 'info') => { const f = q('.feedback'); f.innerHTML = phrase(text); f.dataset.tone = tone; };
+  const tell = (text, tone = 'info') => { const f = q('.feedback'); f.innerHTML = phrase(text); f.dataset.tone = tone; q('.asker-face').innerHTML = face(MOOD[tone]); };
   const win = text => {
-    tell(text, 'yes');
     const fresh = !store.progress()[puzzle.id];
-    if (!store.done(puzzle.id)) tell(`${text}（${FAIL}）`, 'yes');
+    const saved = store.done(puzzle.id);
     q('.chips [aria-current]').classList.add('done');
     const all = list.every(p => store.progress()[p.id]);
+    tell(`${text}${fresh && all ? '這一堂全部完成了，好厲害！' : ''}${saved ? '' : `（${FAIL}）`}`, 'yes');
     if (fresh && all) store.add({ kind: 'practice', title: `第 ${lesson.id} 堂練習`, result: `${list.length} 題全部完成` });
     const tab = q('.tabs [aria-current]');
     if (all && !tab.querySelector('b')) tab.insertAdjacentHTML('beforeend', '<b>完成</b>');

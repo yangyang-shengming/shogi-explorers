@@ -123,6 +123,11 @@ main > * { min-width: 0; }
 .say { color: var(--red); font-weight: 700; }
 .say:empty { display: none; }
 .moves { max-height: 12rem; overflow: auto; columns: 2; padding-left: 2.2em; font-variant-numeric: tabular-nums; }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tabs a { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: .3em 1em; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-weight: 700; text-decoration: none; }
+.tabs a[aria-current] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.tabs b { font-size: .85em; color: var(--ok); }
+.tabs [aria-current] b { color: inherit; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
 .chips a { display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--ink); font-weight: 800; text-decoration: none; }
 .chips a.done { background: var(--ok); border-color: var(--ok); color: var(--panel); }

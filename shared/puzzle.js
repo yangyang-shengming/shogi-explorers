@@ -1,6 +1,6 @@
 // 一題練習的棋盤操作。學生站和上課模式共用。
 import { createBoard } from './board.js';
-import { load, snapshot, playSolo, whyNot } from './rules.js';
+import { load, snapshot, playSolo, whyNot, NAMES } from './rules.js';
 import { pickAnswer, puzzleMoves, solved } from '../content/check-puzzle.js';
 
 export function mountPuzzle(root, puzzle, { onMessage = () => {}, onSolved = () => {}, onStep = () => {} } = {}) {
@@ -36,7 +36,7 @@ export function mountPuzzle(root, puzzle, { onMessage = () => {}, onSolved = () 
     if (done || marks[square] === 'yes') return true;
     const piece = snapshot(pos).pieces.find(p => p.sq === square);
     if (puzzle.answer === 'own' && !piece) { onMessage('這格沒有棋子。', 'info'); return true; }
-    if (puzzle.answer === 'danger' && piece?.side === pos.color) { onMessage('這是玉將現在站的地方。', 'info'); return true; }
+    if (puzzle.answer !== 'own' && piece?.side === pos.color) { onMessage(`這是${NAMES[piece.type]}現在站的地方。`, 'info'); return true; }
     const right = answer.includes(square);
     marks = Object.fromEntries(Object.entries(marks).filter(([, v]) => v === 'yes'));
     marks[square] = right ? 'yes' : 'no';

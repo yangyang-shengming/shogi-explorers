@@ -5,6 +5,7 @@ export function pickAnswer(puzzle) {
   const pos = load(puzzle.sfen);
   const { pieces } = snapshot(pos);
   if (puzzle.answer === 'own') return pieces.filter(p => p.side === pos.color).map(p => p.sq).sort();
+  if (puzzle.answer === 'steps') return puzzleMoves(puzzle, pos).map(m => m.to).sort();
   // danger：玉將旁邊沒有自己的棋，但規則不准走的格子
   const king = pieces.find(p => p.type === 'king' && p.side === pos.color).sq;
   const ok = new Set(legalMoves(pos, { from: king }).map(m => m.to));

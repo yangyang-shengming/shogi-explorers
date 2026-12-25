@@ -1,10 +1,10 @@
-// 步兵對決的棋盤：可以對電腦，也可以兩個人輪流。
+// 小遊戲的棋盤：可以對電腦，也可以兩個人輪流。
 import { createBoard } from '../shared/board.js';
 import { snapshot, play, whyNot, BLACK, WHITE } from '../shared/rules.js';
-import { DUEL, duelStart, duelMoves, duelResult, choose, taken } from './duel.js';
+import { DUEL, GAMES, duelStart, duelMoves, duelResult, choose, taken } from './duel.js';
 
-export function mountDuel(root, { opponent = null, first = BLACK, onStatus = () => {}, onFinish = () => {}, onMessage = () => {} } = {}) {
-  let pos = duelStart(first);
+export function mountDuel(root, { game = GAMES.pawn, opponent = null, first = BLACK, onStatus = () => {}, onFinish = () => {}, onMessage = () => {} } = {}) {
+  let pos = duelStart(first, game);
   const names = opponent ? { [BLACK]: '我', [WHITE]: opponent.name } : { [BLACK]: '下方', [WHITE]: '上方' };
   const seen = new Map();
   let ply = 0;
@@ -13,14 +13,14 @@ export function mountDuel(root, { opponent = null, first = BLACK, onStatus = () 
   let gone = false;
   const human = side => !opponent || side === BLACK;
   const board = createBoard(root, {
-    view: DUEL.view, hands: true, sideNames: names, label: '步兵對決',
+    view: DUEL.view, hands: true, sideNames: names, label: game.name,
     canPick: (s, piece) => !end && s[1] !== '*' && piece.side === pos.color && human(pos.color),
     targets: s => duelMoves(pos, s),
     onMove: (m, { viaDrag }) => step(m, !viaDrag),
     onIllegal(from, to) {
       if (end) return;
       if (from === to) onMessage(human(pos.color) ? `現在輪到${names[pos.color]}。` : '等對方走完。');
-      else onMessage(pos.checked ? '步兵正對著玉將，要先救玉將。' : whyNot(pos, from, to));
+      else onMessage(pos.checked ? '玉將快被吃掉了，要先救玉將。' : whyNot(pos, from, to));
     },
   });
 

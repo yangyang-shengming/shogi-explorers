@@ -3,11 +3,11 @@
 日本將棋的教學網站，分成兩個入口：
 
 - **教師站** `teacher/`：首頁、封面和導覽、學習地圖、教案、上課簡報、展示棋盤，還有每一頁都打得開的「怎麼用」。
-- **學生站** `play/`：練習題、步兵對決、兩人對下、自己的紀錄。
+- **學生站** `play/`：練習題、小遊戲（步兵對決、金銀對決）、兩人對下、自己的紀錄。
 
-目前開放第 1 堂「認識棋子、步兵和玉將」。第 2 到第 8 堂只有主題和目標，內容還沒寫。第 1 堂還沒實際試教過。
+目前開放第 1 堂「認識棋子、步兵和玉將」和第 2 堂「金將和銀將」。第 3 到第 8 堂只有主題和目標，內容還沒寫。兩堂都還沒實際試教過。
 
-老師填「幾分鐘」和「幾個學生」，教案和簡報就會自己重排，範圍是 40 到 120 分鐘、1 到 40 人。
+老師選第幾堂，再填「幾分鐘」和「幾個學生」，教案和簡報就會自己重排，範圍是 40 到 120 分鐘、1 到 40 人。
 
 ## 在自己的電腦上看
 
@@ -28,8 +28,10 @@ node scripts/check.mjs
 | 位置 | 內容 |
 | --- | --- |
 | `content/lessons.js` | 8 堂課的目標和重點、所有題目。教師站和學生站讀同一份 |
-| `content/deck.js` | 簡報產生器：依時間和人數排出每一段、每一頁和照唸稿 |
-| `content/story.js` | 第 1 堂的故事。`from` 是這堂課至少幾分鐘才講這一幕 |
+| `content/deck.js` | 簡報產生器：依第幾堂、時間和人數排出簡報 |
+| `content/lesson-1.js`、`content/lesson-2.js` | 每一堂的流程、時間、照唸稿和常見狀況 |
+| `content/parts.js` | 每一堂共用的段落：班規、休息、小遊戲、收棋 |
+| `content/story.js` | 每一堂的故事。`from` 是這堂課至少幾分鐘才講這一幕 |
 | `content/welcome.js` | 封面、導覽、「怎麼用」、第零章的文字。要做別種棋的入口，換這一份 |
 | `teacher/tour.js` | 發亮導覽。每一步要按哪裡寫在 `content/welcome.js` |
 | `teacher/live.js`、`teacher/scenes.js` | 上課模式，和故事、班規的畫面 |
@@ -38,9 +40,17 @@ node scripts/check.mjs
 | `shared/board.js` | 棋盤和駒台，格數可以設定 |
 | `shared/pieces.js` | 棋子圖和走法小點 |
 | `shared/store.js` | 學生紀錄的讀寫和檢查 |
-| `play/duel.js` | 步兵對決的規則和電腦對手 |
+| `play/duel.js` | 小遊戲的擺法、規則和電腦對手 |
 | `docs/rules.md` | 規則的依據，寫教材前先看 |
 | `docs/teaching.md` | 教法的依據，和每一堂要記得的做法 |
+
+## 新增一堂課
+
+1. 照 `content/lesson-2.js` 的寫法新增一個檔案，加進 `content/deck.js` 的 `PLANS`。
+2. 在 `content/lessons.js` 加題目，把那一堂設成 `ready: true`。
+3. 故事寫在 `content/story.js`，畫面加在 `teacher/scenes.js`。
+4. 需要新的小遊戲就加進 `play/duel.js` 的 `GAMES`。
+5. 在 `tests/deck.test.mjs` 的 `stories` 加上新的故事，再跑檢查。
 
 ## 改東西時要記得
 

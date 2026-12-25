@@ -64,7 +64,7 @@ const PAGES = {
   finish: mountFinish,
   after(host) { host.innerHTML = `<dl class="after-list">${AFTER.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`; },
   road: mountRoad,
-  tools(host) { host.innerHTML = `<ul class="tool-list">${TOOLS.map(t => `<li><a href="${t.href}">${t.name}</a><p>${t.about}</p></li>`).join('')}</ul><div class="row-btns"><a class="button strong big" href="#home">到首頁，準備第 1 堂</a><a class="button big" href="#hello">再聽一次介紹</a></div>`; },
+  tools(host) { host.innerHTML = `<ul class="tool-list">${TOOLS.map(t => `<li><a href="${t.href}">${t.name}</a><p>${t.about}</p></li>`).join('')}</ul><div class="row-btns"><a class="button strong big" href="#home">到首頁，開始備課</a><a class="button big" href="#hello">再聽一次介紹</a></div>`; },
 };
 
 export function mountMap(main) {

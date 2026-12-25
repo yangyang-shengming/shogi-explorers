@@ -1,11 +1,18 @@
-// 步兵對決：第 1 堂的小遊戲，只用步兵和玉將。先吃到 3 枚步兵的人贏。
-import { load, legalMoves, play, other, BLACK, WHITE } from '../shared/rules.js';
+// 5×5 的小遊戲。步兵對決是第 1 堂，金銀對決是第 2 堂，規則一樣：先吃到 3 枚棋子的人贏。
+import { load, legalMoves, play, other, BLACK, WHITE, HAND_ORDER } from '../shared/rules.js';
 
-export const DUEL = { sfen: '9/9/4k4/2ppppp2/9/2PPPPP2/4K4/9/9 b - 1', view: { cols: [7, 6, 5, 4, 3], rows: [3, 4, 5, 6, 7] }, goal: 3, limit: 80 };
-export const duelStart = (first = BLACK) => { const pos = load(DUEL.sfen); pos.setColor(first); return pos; };
+export const GAMES = {
+  pawn: { id: 'pawn', lesson: 1, name: '步兵對決', about: '輪流走一步，先吃到 3 枚步兵的人贏。', sfen: '9/9/4k4/2ppppp2/9/2PPPPP2/4K4/9/9 b - 1' },
+  guard: { id: 'guard', lesson: 2, name: '金銀對決', about: '輪流走一步，先吃到 3 枚棋子的人贏。玉將逃不掉也算輸。', sfen: '9/9/3gks3/3ppp3/9/3PPP3/3SKG3/9/9 b - 1' },
+};
+export const DUEL = { view: { cols: [7, 6, 5, 4, 3], rows: [3, 4, 5, 6, 7] }, goal: 3, limit: 80 };
+export const duelStart = (first = BLACK, game = GAMES.pawn) => { const pos = load(game.sfen); pos.setColor(first); return pos; };
 // 打入和翻面還沒教，先不用
 export const duelMoves = (pos, from = null) => legalMoves(pos, { view: DUEL.view, drops: false, promotions: false, from });
-export const taken = (pos, side) => pos.hand(side).count('pawn');
+export const taken = (pos, side) => HAND_ORDER.reduce((n, type) => n + pos.hand(side).count(type), 0);
+
+// 不是吃滿 3 枚結束的，要說得出原因
+export const howEnded = ({ end, names }) => (end.type === 'mate' ? `${names[other(end.winner)]}的玉將逃不掉了，` : end.type === 'stuck' ? `${names[other(end.winner)]}沒有棋可以走了，` : '');
 
 export function duelResult(pos, seen = 1, ply = 0) {
   for (const side of [BLACK, WHITE]) if (taken(pos, side) >= DUEL.goal) return { type: 'goal', winner: side };

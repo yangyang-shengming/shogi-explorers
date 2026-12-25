@@ -19,7 +19,7 @@ const EXIT = { at: 'live', target: '[data-do="exit"]', press: true, say: '下課
 
 export const TOUR = [
   { at: 'home', say: '嗨，恭喜你來到這裡！我們今天準備要開始備課嘍。我帶你走一圈，看到發亮的地方就按下去。', go: '出發' },
-  { at: 'home', target: '.class-form', free: true, say: '先告訴我，這堂課幾分鐘、有幾個學生。簡報和教案會自己跟著變。' },
+  { at: 'home', target: '.class-form', free: true, say: '先告訴我，今天上哪一堂、幾分鐘、有幾個學生。簡報和教案會自己跟著變。' },
   { at: 'home', target: '.top [data-tab="plan"]', press: true, say: '完整的教案在「備課」裡，按按看。' },
   { at: 'plan', target: '.plan .slide', say: '每一段要幾分鐘、孩子看什麼、你說什麼，照著做就可以。' },
   { at: 'plan', target: '.today [href="#live"]', press: true, say: '要上課的時候按「開始上課」。現在按按看。' },
@@ -36,8 +36,8 @@ export const TOUR = [
 // 「怎麼用」：每一頁右上角都打得開。按一個功能，就帶著做一次。
 export const HELP = [
   { group: '備課', items: [
-    { name: '設定時間和人數', about: '簡報和教案會照著重新排。', steps: [
-      { at: 'home', target: '.class-form', free: true, say: '選這堂課幾分鐘，再填有幾個學生。改一個看看，下面的流程會馬上變。' },
+    { name: '選哪一堂、時間和人數', about: '簡報和教案會照著重新排。', steps: [
+      { at: 'home', target: '.class-form', free: true, say: '先選要上哪一堂，再選幾分鐘，填有幾個學生。改一個看看，下面的流程會馬上變。' },
       { at: 'home', target: '.flow-bar', say: '這是排好的流程。時間越長，故事越完整，下棋也越久。' }] },
     { name: '看教案', about: '每一段的時間、說法和提醒。', steps: [
       { at: 'home', target: '.top [data-tab="plan"]', press: true, say: '按「備課」。' }, { at: 'plan', target: '.plan .slide', say: '藍字是投影給孩子看的，下面是你要說的話。黃底是孩子要動手做的事。' }] },
@@ -60,7 +60,7 @@ export const HELP = [
     { name: '退一步', about: '走錯了，退回上一步。', steps: [{ at: 'board', target: '[data-do="undo"]', say: '走過棋之後，按這裡就會退回一步，可以一直退。' }] },
   ] },
   { group: '學生和畫面', items: [
-    { name: '學生站', about: '孩子回家練習的地方。', steps: [{ at: 'home', target: '.for-students', free: true, say: '把這個網址傳給家長。孩子的紀錄只存在他自己的裝置，這裡看不到。' }] },
+    { name: '學生站', about: '孩子回家練習的地方。', steps: [{ at: 'home', target: '.for-students', free: true, say: '把這個網址傳給家長，打開就是今天這一堂的練習。孩子的紀錄只存在他自己的裝置，這裡看不到。' }] },
     { name: '走法小點和深色畫面', about: '關掉棋子上的小點，或換成深色。', steps: [{ at: 'home', target: '.settings', free: true, say: '孩子熟了，就把走法小點關掉。教室很暗時，可以換成深色。' }] },
   ] },
 ];
@@ -86,5 +86,5 @@ export const TOOLS = [
   { name: '教案', href: '#plan', about: '照你的時間和人數排好，有照唸稿、動手活動和提醒，可以列印。' },
   { name: '上課模式', href: '#live', about: '投影用的簡報，有故事、大棋盤和倒數。' },
   { name: '展示棋盤', href: '#board', about: '完整的將棋盤，隨時擺棋示範。' },
-  { name: '學生站', href: '../play/', about: '孩子回家做練習、玩步兵對決、留下自己的紀錄。' },
+  { name: '學生站', href: '../play/', about: '孩子回家做練習、玩小遊戲、留下自己的紀錄。' },
 ];

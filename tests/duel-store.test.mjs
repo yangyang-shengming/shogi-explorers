@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DUEL, LEVELS, duelStart, duelMoves, duelResult, choose, taken } from '../play/duel.js';
-import { play, snapshot, BLACK, WHITE } from '../shared/rules.js';
+import { DUEL, GAMES, LEVELS, duelStart, duelMoves, duelResult, choose, taken } from '../play/duel.js';
+import { load, play, snapshot, BLACK, WHITE } from '../shared/rules.js';
 import { createStore } from '../shared/store.js';
 
 const seeded = seed => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-function game(black, white, random) {
-  const pos = duelStart();
+function game(black, white, random, kind = GAMES.pawn) {
+  const pos = duelStart(BLACK, kind);
   const seen = new Map();
   for (let ply = 0; ; ply++) {
     seen.set(pos.sfen, (seen.get(pos.sfen) || 0) + 1);
@@ -34,6 +34,21 @@ test('步兵對決一定會結束，高手不會輸給新手', () => {
     assert.notEqual(game(hard, easy, random), WHITE);
     game(mid, easy, random);
   }
+});
+
+test('金銀對決：兩邊擺法一樣，吃到哪一種都算 1 枚，一定會結束', () => {
+  const pos = duelStart(BLACK, GAMES.guard);
+  const { pieces } = snapshot(pos);
+  const turn = sq => `${10 - Number(sq[0])}${String.fromCharCode(202 - sq.charCodeAt(1))}`;
+  for (const p of pieces.filter(x => x.side === BLACK)) assert.ok(pieces.some(o => o.side === WHITE && o.type === p.type && o.sq === turn(p.sq)), p.sq);
+  const count = load('9/9/4k4/9/4s4/4G4/4K4/9/9 b - 1');
+  play(count, '5f5e');
+  assert.equal(taken(count, BLACK), 1);
+  const [easy, mid, hard] = LEVELS;
+  const random = seeded(3);
+  let wins = 0;
+  for (let i = 0; i < 6; i++) { wins += (game(hard, easy, random, GAMES.guard) === BLACK) + (game(easy, hard, random, GAMES.guard) === WHITE); game(mid, mid, random, GAMES.guard); }
+  assert.ok(wins >= 9, `高手贏 ${wins} / 12 盤`);
 });
 
 const fake = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), m }; };

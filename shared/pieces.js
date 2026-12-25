@@ -9,7 +9,7 @@ const FACE = {
 const SIZE = { king: 1, rook: .97, dragon: .97, bishop: .97, horse: .97, gold: .93, silver: .93, promSilver: .93, knight: .89, promKnight: .89, lance: .87, promLance: .87, pawn: .84, promPawn: .84 };
 const RED = new Set(['dragon', 'horse', 'promSilver', 'promKnight', 'promLance', 'promPawn']);
 
-const SPOT = { n: [0, -38], ne: [20, -32], nw: [-20, -32], e: [32, 6], w: [-32, 6], s: [0, 41], se: [32, 39], sw: [-32, 39] };
+const SPOT = { n: [0, -38], ne: [20, -32], nw: [-20, -32], e: [30, -9], w: [-30, -9], s: [0, 41], se: [32, 39], sw: [-32, 39] };
 const ANGLE = { n: 0, ne: 45, e: 90, se: 135, s: 180, sw: 225, w: 270, nw: 315 };
 const GOLD = { step: ['n', 'ne', 'nw', 'e', 'w', 's'] };
 export const WAYS = {

@@ -8,12 +8,14 @@ import { mountDuel } from '../play/duel-board.js';
 import { phrase, keep } from '../shared/phrase.js';
 import { store } from '../shared/site.js';
 import { portrait } from './guide.js';
-import { scene, rulesList, callBoard } from './scenes.js';
+import { scene, rulesList, callBoard, waysBoard } from './scenes.js';
+import { nowClass } from './class-form.js';
+import { GAMES, howEnded } from '../play/duel.js';
 
 export const clockText = s => `${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 
 export function mountLive(stage, { onExit, onHelp }) {
-  const deck = buildDeck(store.setting('class'));
+  const deck = buildDeck(nowClass());
   let index = 0;
   let item = null;
   let left = 0;
@@ -46,8 +48,8 @@ export function mountLive(stage, { onExit, onHelp }) {
     tell('');
     q('[data-do="reset"]').disabled = !(v.puzzle || v.duel);
     if (v.puzzle) item = mountPuzzle(host, PUZZLES.find(p => p.id === v.puzzle), { onMessage: tell, onSolved: t => tell(t, 'yes') });
-    else if (v.duel) item = mountDuel(host, { onMessage: t => tell(t, 'no'), onStatus: s => tell(`輪到${s.names[s.turn]}`), onFinish: s => tell(s.end.winner ? `${s.names[s.end.winner]}贏了！` : '平手！', 'yes') });
-    else if (v.board) { item = createBoard(host, { label: v.board.label, hands: false, ...(v.board.view && { view: v.board.view }) }); item.render(snapshot(load(v.board.sfen))); } else host.innerHTML = v.host ? portrait() : v.scene ? scene(v.scene) : v.list ? rulesList(v.list) : v.call ? callBoard(v.call) : '<p class="big-clock"></p>';
+    else if (v.duel) item = mountDuel(host, { game: GAMES[v.duel], onMessage: t => tell(t, 'no'), onStatus: s => tell(`輪到${s.names[s.turn]}`), onFinish: s => tell(`${howEnded(s)}${s.end.winner ? `${s.names[s.end.winner]}贏了！` : '平手！'}`, 'yes') });
+    else if (v.board) { item = createBoard(host, { label: v.board.label, hands: false, ...(v.board.view && { view: v.board.view }) }); item.render(snapshot(load(v.board.sfen))); } else host.innerHTML = v.host ? portrait() : v.scene ? scene(v.scene) : v.list ? rulesList(v.list) : v.call ? callBoard(v.call) : v.ways ? waysBoard(v.ways) : '<p class="big-clock"></p>';
   }
   function open(i) {
     const before = deck.slides[index].section;

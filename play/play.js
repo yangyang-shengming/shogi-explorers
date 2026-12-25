@@ -4,25 +4,31 @@ import { PUZZLES, LESSONS } from '../content/lessons.js';
 import { mountPuzzle } from '../shared/puzzle.js';
 import { mountMatch } from '../shared/match.js';
 import { mountDuel } from './duel-board.js';
-import { LEVELS } from './duel.js';
+import { LEVELS, GAMES, howEnded } from './duel.js';
 import { BLACK, WHITE } from '../shared/rules.js';
 import { phrase, tidy } from '../shared/phrase.js';
 
 header(document.querySelector('#top'), { home: '../', links: [
-  { href: '#practice', name: '第 1 堂練習', tab: 'practice' }, { href: '#duel', name: '步兵對決', tab: 'duel' },
+  { href: '#practice', name: '練習', tab: 'practice' }, { href: '#duel', name: '小遊戲', tab: 'duel' },
   { href: '#match', name: '兩人對下', tab: 'match' }, { href: '#log', name: '我的紀錄', tab: 'log' }] });
 const main = document.querySelector('main');
 let live = null; // 目前頁面上的棋盤，換頁時要收掉
 
-const KIND = { practice: '練習', duel: '步兵對決', match: '對局', diary: '日記' };
+const KIND = { practice: '練習', duel: '小遊戲', match: '對局', diary: '日記' };
+const READY = LESSONS.filter(l => l.ready);
+const solvedAll = l => PUZZLES.filter(p => p.lesson === l).every(p => store.progress()[p.id]);
+// 同一頁裡換一堂、換一種遊戲
+const tabs = (label, items) => `<nav class="tabs" aria-label="${label}">${items.map(i => `<a href="${i.href}" ${i.on ? 'aria-current="true"' : ''}>${i.name}${i.done ? '<b>完成</b>' : ''}</a>`).join('')}</nav>`;
 const FAIL = '這台裝置存不下紀錄，先用「存成檔案」備份。';
 
 // ── 練習 ──
 function practice(id) {
-  const list = PUZZLES.filter(p => p.lesson === 1);
-  const puzzle = list.find(p => p.id === id) || list.find(p => !store.progress()[p.id]) || list[0];
+  const puzzle = PUZZLES.find(p => p.id === id) || PUZZLES.find(p => !store.progress()[p.id]) || PUZZLES[0];
+  const list = PUZZLES.filter(p => p.lesson === puzzle.lesson);
+  const lesson = LESSONS.find(l => l.id === puzzle.lesson);
+  const game = Object.values(GAMES).find(g => g.lesson === lesson.id);
   const index = list.indexOf(puzzle);
-  main.innerHTML = `<h1>${LESSONS[0].title}</h1>
+  main.innerHTML = `${tabs('選一堂', READY.map(l => ({ href: `#practice/${(PUZZLES.find(p => p.lesson === l.id && !store.progress()[p.id]) || PUZZLES.find(p => p.lesson === l.id)).id}`, name: `第 ${l.id} 堂`, on: l === lesson, done: solvedAll(l.id) })))}<h1>${lesson.title}</h1>
     <ol class="chips">${list.map((p, i) => `<li><a href="#practice/${p.id}" ${p === puzzle ? 'aria-current="step"' : ''} class="${store.progress()[p.id] ? 'done' : ''}" aria-label="第 ${i + 1} 題 ${p.title}${store.progress()[p.id] ? '，完成了' : ''}">${i + 1}</a></li>`).join('')}</ol>
     <div class="work"><div class="board-host"></div><section class="panel">
       <h2>${puzzle.title}</h2><p class="ask-text">${phrase(puzzle.say)}</p>
@@ -37,12 +43,14 @@ function practice(id) {
     if (!store.done(puzzle.id)) tell(`${text}（${FAIL}）`, 'yes');
     q('.chips [aria-current]').classList.add('done');
     const all = list.every(p => store.progress()[p.id]);
-    if (fresh && all) store.add({ kind: 'practice', title: '第 1 堂練習', result: `${list.length} 題全部完成` });
+    if (fresh && all) store.add({ kind: 'practice', title: `第 ${lesson.id} 堂練習`, result: `${list.length} 題全部完成` });
+    const tab = q('.tabs [aria-current]');
+    if (all && !tab.querySelector('b')) tab.insertAdjacentHTML('beforeend', '<b>完成</b>');
     const next = q('.next');
     const after = list[index + 1];
     next.hidden = false;
-    next.textContent = after ? '下一題' : '去玩步兵對決';
-    next.href = after ? `#practice/${after.id}` : '#duel';
+    next.textContent = after ? '下一題' : `去玩${game.name}`;
+    next.href = after ? `#practice/${after.id}` : `#duel/${game.id}`;
     next.focus({ preventScroll: true });
   };
   if (puzzle.sfen) live = mountPuzzle(q('.board-host'), puzzle, { onMessage: tell, onSolved: win });
@@ -73,9 +81,10 @@ function practice(id) {
   });
 }
 
-// ── 步兵對決 ──
-function duel() {
-  main.innerHTML = `<h1>步兵對決</h1><p class="lead">輪流走一步，先吃到 3 枚步兵的人贏。今天不翻面，吃到的棋先放在駒台上。</p>
+// ── 小遊戲 ──
+function duel(id) {
+  const game = Object.hasOwn(GAMES, id) ? GAMES[id] : GAMES.pawn;
+  main.innerHTML = `${tabs('選遊戲', Object.values(GAMES).map(g => ({ href: `#duel/${g.id}`, name: g.name, on: g === game })))}<h1>${game.name}</h1><p class="lead">${game.about}不能翻面，吃到的棋先放在駒台上。</p>
     <div class="work"><div class="board-host"></div><section class="panel">
       <fieldset class="foes"><legend>跟誰玩</legend>${LEVELS.map((l, i) => `<label><input type="radio" name="foe" value="${l.id}" ${i ? '' : 'checked'}><b>${l.name}</b><span>${l.about}</span></label>`).join('')}<label><input type="radio" name="foe" value="two"><b>兩個人玩</b><span>輪流用同一台裝置。</span></label></fieldset>
       <button type="button" class="strong" data-do="toss">擲步兵，開始</button>
@@ -87,19 +96,19 @@ function duel() {
     q('.after').innerHTML = '';
     q('.say').textContent = '';
     live = mountDuel(q('.board-host'), {
-      opponent: foe, first,
+      game, opponent: foe, first,
       onMessage: t => { q('.say').textContent = t; },
       onStatus: s => { q('.say').textContent = ''; q('.turn').textContent = s.end ? '' : `${s.thinking ? `${s.names[s.turn]}在想…` : `輪到${s.names[s.turn]}`}（${s.names[BLACK]} ${s.score[BLACK]} 枚，${s.names[WHITE]} ${s.score[WHITE]} 枚）`; },
       onFinish(s) {
         const score = `${s.score[BLACK]} 比 ${s.score[WHITE]}`;
         const text = s.end.winner === null ? `平手，${score}` : foe ? `${s.end.winner === BLACK ? '贏了' : '輸了'}，${score}` : `${s.names[s.end.winner]}贏了，${score}`;
-        q('.turn').textContent = `${text}。${foe && s.end.winner === WHITE ? '說一聲「我輸了」，再來一盤吧。' : '別忘了說「謝謝指教」。'}`;
-        noteBox(q('.after'), store.add({ kind: 'duel', title: `步兵對決：${foe ? `對${foe.name}` : '兩個人玩'}`, result: text }));
+        q('.turn').textContent = `${howEnded(s)}${text}。${foe && s.end.winner === WHITE ? '說一聲「我輸了」，再來一盤吧。' : '別忘了說「謝謝指教」。'}`;
+        noteBox(q('.after'), store.add({ kind: 'duel', title: `${game.name}：${foe ? `對${foe.name}` : '兩個人玩'}`, result: text }));
       },
     });
   };
   const chosen = () => LEVELS.find(l => l.id === q('[name=foe]:checked').value) || null;
-  live = mountDuel(q('.board-host'), { opponent: null });
+  live = mountDuel(q('.board-host'), { game, opponent: null });
   q('.turn').textContent = '選好對手，再擲步兵決定誰先走。先在盤上試走也可以。';
   q('[data-do="toss"]').addEventListener('click', () => {
     const faces = Array.from({ length: 5 }, () => Math.random() < .5);
@@ -126,9 +135,9 @@ function match() {
 // ── 我的紀錄 ──
 function log(message = '') {
   const list = store.records();
-  const done = PUZZLES.filter(p => store.progress()[p.id]).length;
+  const done = READY.map(l => { const all = PUZZLES.filter(p => p.lesson === l.id); return `第 ${l.id} 堂完成 ${all.filter(p => store.progress()[p.id]).length} / ${all.length} 題`; }).join('，');
   main.innerHTML = `<h1>我的紀錄</h1>
-    <p class="lead">第 1 堂完成 ${done} / ${PUZZLES.length} 題，下過 ${list.filter(r => r.kind === 'duel' || r.kind === 'match').length} 盤。紀錄只存在這台裝置，換裝置前先存成檔案。</p>
+    <p class="lead">${done}，下過 ${list.filter(r => r.kind === 'duel' || r.kind === 'match').length} 盤。紀錄只存在這台裝置，換裝置前先存成檔案。</p>
     <div class="log-tools"><form class="panel diary"><label class="note">今天的將棋日記<textarea name="note" rows="3" maxlength="500" required placeholder="今天學到什麼？哪一步最得意？"></textarea></label><button class="strong">寫好了</button></form>
       <div class="panel"><h2>帶走紀錄</h2><div class="row-btns"><button type="button" data-do="copy">複製給爸媽看</button><button type="button" data-do="save">存成檔案</button><label class="button">讀取檔案<input type="file" accept="application/json,.json" hidden></label></div><p class="feedback" aria-live="polite">${esc(message)}</p></div></div>
     ${list.length ? `<ul class="log">${list.map(r => `<li class="panel" data-id="${esc(r.id)}"><p class="when">${day(r.at)}　${KIND[r.kind]}</p><h2>${esc(r.title || '將棋日記')}</h2>${r.result ? `<p>${esc(r.result)}</p>` : ''}<label class="note">心得<textarea rows="2" maxlength="500">${esc(r.note)}</textarea></label><div class="row-btns">${r.kif ? '<button type="button" class="plain" data-do="kif">複製棋譜</button>' : ''}<button type="button" class="plain" data-do="remove">刪除</button></div></li>`).join('')}</ul>` : '<p class="empty-log">還沒有紀錄。做完練習、下完一盤，或寫一則日記，都會出現在這裡。</p>'}`;

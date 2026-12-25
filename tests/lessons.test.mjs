@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LESSONS, PUZZLES, LIVE } from '../content/lessons.js';
 import { pickAnswer, shortest } from '../content/check-puzzle.js';
-import { load, snapshot, fileOf, rankOf } from '../shared/rules.js';
+import { load, snapshot, legalMoves, play, fileOf, rankOf } from '../shared/rules.js';
+import { FINISH, TOUR, CHAPTER } from '../content/welcome.js';
 
 test('每題都有解，最少步數和寫的一樣', () => {
   for (const p of PUZZLES.filter(x => x.kind === 'reach' || x.kind === 'take')) assert.equal(shortest(p), p.best, `${p.id} ${p.title}`);
@@ -40,4 +41,21 @@ test('開放的課都有上課步驟，用到的題目都存在', () => {
       assert.ok(s.board || ids.has(s.puzzle), s.title);
     }
   }
+});
+
+test('孩子 5 分鐘內就動手，不會連續兩步只聽講', () => {
+  for (const { steps } of Object.values(LIVE)) {
+    assert.ok(steps.slice(0, steps.findIndex(s => s.hands)).reduce((n, s) => n + s.minutes, 0) <= 5);
+    steps.forEach((s, i) => assert.ok(s.hands || steps[i + 1]?.hands, s.title));
+  }
+});
+
+test('學習地圖的最後一步只有一個答案', () => {
+  const mates = legalMoves(load(FINISH.sfen)).filter(m => { const pos = load(FINISH.sfen); play(pos, m.usi); return pos.checked && !legalMoves(pos).length; });
+  assert.deepEqual(mates.map(m => m.usi), [FINISH.answer]);
+});
+
+test('每堂課都有三個重點，入口的文字都寫了', () => {
+  for (const l of LESSONS) assert.ok(l.piece && l.points.length === 3, l.title);
+  for (const x of [...TOUR, ...CHAPTER]) assert.ok(x.say);
 });

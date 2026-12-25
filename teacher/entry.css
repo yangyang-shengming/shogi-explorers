@@ -17,8 +17,8 @@
 .noren svg { width: min(74%, 17vh); fill: #fbfcf4; }
 @keyframes sway { 0% { transform: perspective(700px) rotateX(-32deg); } 45% { transform: perspective(700px) rotateX(13deg); } 75% { transform: perspective(700px) rotateX(-5deg); } }
 .hello-scene { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 520px); justify-content: center; align-items: end; gap: clamp(1rem, 4vw, 3.5rem); padding: 1rem 1.2rem 0; }
-.host-body { display: block; width: 100%; max-height: 66vh; align-self: end; }
-.wave { transform-origin: 250px 270px; animation: wave .55s ease-in-out .5s 5 alternate; }
+.host-body { display: block; width: 100%; max-height: 66vh; align-self: end; overflow: visible; }
+.wave { transform-origin: 250px 270px; animation: wave .55s ease-in-out .5s 6 alternate; }
 @keyframes wave { from { transform: rotate(0); } to { transform: rotate(13deg); } }
 .hello .bubble { position: relative; align-self: center; padding: 1.6rem 1.8rem; }
 .hello .bubble::before { content: ""; position: absolute; left: -13px; bottom: 46px; width: 22px; height: 22px; background: inherit; border: inherit; border-width: 0 0 2px 2px; transform: rotate(45deg); }

@@ -1,21 +1,26 @@
-// 帶路的老師：畫像和對話框。封面、導覽、第零章共用。
+// 帶路的老師：一隻羊。畫像和對話框，封面、導覽、第零章共用。
 import { HOST } from '../content/welcome.js';
 import { GLYPHS } from '../shared/glyphs.js';
 import { canSpeak, esc, speak } from '../shared/site.js';
 
-const head = `<g class="face"><path d="M104 106c-6-52 22-82 58-82s64 30 58 82l-10 26h-96Z" fill="#33283a"/><path d="M147 160h30v34h-30Z" fill="#e2b084"/>
-  <circle cx="110" cy="118" r="10" fill="#efc59b"/><circle cx="214" cy="118" r="10" fill="#efc59b"/><path d="M112 104c0-34 20-50 50-50s50 16 50 50v14c0 34-24 54-50 54s-50-20-50-54Z" fill="#f6d2ab"/>
-  <path d="M108 108c2-22 10-34 24-42 12 14 44 22 72 16 8 8 11 16 12 26 8-44-14-78-54-78s-62 34-54 78Z" fill="#33283a"/>
-  <path d="M131 116q9-10 18 0M175 116q9-10 18 0" fill="none" stroke="#33283a" stroke-width="5" stroke-linecap="round"/><circle cx="128" cy="134" r="9" fill="#ee9f86" opacity=".55"/><circle cx="196" cy="134" r="9" fill="#ee9f86" opacity=".55"/>
-  <path d="M145 136q17 19 34 0Z" fill="#a83a2c"/></g>`;
+// 羊毛：先畫一圈深色當外框，再疊白色
+const wool = list => `<g fill="#bfae86">${list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 3}"/>`).join('')}</g><g fill="#fffaf0">${list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+const HAIR = [[162, 100, 52], [118, 74, 20], [138, 52, 21], [162, 44, 22], [186, 52, 21], [206, 74, 20], [214, 100, 19], [110, 100, 19], [206, 128, 19], [118, 128, 19], [190, 150, 18], [134, 150, 18]];
+const head = `<g class="face">${wool(HAIR)}
+  <g stroke="#c9976f" stroke-width="2.5"><ellipse cx="98" cy="112" rx="25" ry="12.5" transform="rotate(-24 98 112)" fill="#f3d2b1"/><ellipse cx="226" cy="112" rx="25" ry="12.5" transform="rotate(24 226 112)" fill="#f3d2b1"/></g>
+  <ellipse cx="97" cy="113" rx="15" ry="6" transform="rotate(-24 97 113)" fill="#ee9f86" opacity=".6"/><ellipse cx="227" cy="113" rx="15" ry="6" transform="rotate(24 227 113)" fill="#ee9f86" opacity=".6"/>
+  <path d="M121 100c0-26 16-39 41-39s41 13 41 39c0 38-15 64-41 64s-41-26-41-64Z" fill="#f8dfc4"/>
+  <g fill="#fffaf0"><circle cx="140" cy="66" r="15"/><circle cx="162" cy="62" r="18"/><circle cx="184" cy="66" r="15"/></g>
+  <path d="M133 107q9-11 18 0M173 107q9-11 18 0" fill="none" stroke="#33283a" stroke-width="5" stroke-linecap="round"/><circle cx="134" cy="123" r="8.5" fill="#ee9f86" opacity=".6"/><circle cx="190" cy="123" r="8.5" fill="#ee9f86" opacity=".6"/>
+  <path d="M154 124q8-4 16 0 0 7-8 10-8-3-8-10Z" fill="#8c4f42"/><path d="M162 134v5q-7 9-15 3M162 139q7 9 15 3" fill="none" stroke="#8c4f42" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 
-export const face = () => `<svg class="host-face" viewBox="78 14 168 168" aria-hidden="true">${head}</svg>`;
+export const face = () => `<svg class="host-face" viewBox="66 8 192 192" aria-hidden="true">${head}</svg>`;
 export const portrait = () => `<svg class="host-body" viewBox="0 0 330 360" role="img" aria-label="${HOST}笑著揮手">
-  <g class="wave"><path d="M232 262c26-20 42-54 47-96l28 5c-5 54-24 98-56 124Z" fill="#1d3569"/><path d="M280 170c-8-14-10-30-4-34s9 6 11 12c-2-16-3-32 4-33s8 14 9 28c2-14 5-26 11-24s3 18 0 30c5-7 11-11 14-7s-7 26-17 34Z" fill="#f6d2ab"/></g>
-  <path d="M62 360c0-96 22-160 100-166 78 6 100 70 100 166Z" fill="#27468a"/><path d="M134 192 162 250l28-58 14 6-36 162h-12L120 198Z" fill="#fbfcf4"/><path d="M134 190 176 290l-10 12L118 198ZM190 190l-22 50 8 20 30-62Z" fill="#c3cbad"/>
-  ${head}
-  <path d="M70 360c-4-46 4-84 20-104l34 20c-8 22-8 56-4 84Z" fill="#1d3569"/><g transform="translate(142 306) rotate(-8) scale(.62)"><path class="koma-edge" d="M0-48 31-37 43 53H-43L-31-37Z"/><path class="koma-top" d="M0-50 31-39 43 49H-43L-31-39Z"/><path class="koma-word" d="${GLYPHS['歩']}" transform="translate(0 5) scale(.62)"/></g>
-  <path d="M98 330c10-14 26-20 40-14 8 4 4 12-4 12 10 0 12 10 4 12 6 2 5 10-3 11l-30 5Z" fill="#f6d2ab"/></svg>`;
+  <g class="wave"><path d="M232 262c26-20 42-54 47-96l28 5c-5 54-24 98-56 124Z" fill="#1d3569"/><path d="M277 150c-5-22 2-37 17-37s23 14 19 38Z" fill="#5b4036"/><path d="M295 115v17" stroke="#f8dfc4" stroke-width="3" stroke-linecap="round"/>${wool([[281, 160, 10], [295, 157, 11], [308, 163, 10]])}</g>
+  <path d="M62 360c0-96 22-160 100-166 78 6 100 70 100 166Z" fill="#27468a"/>${wool([[146, 208, 15], [178, 208, 15], [162, 214, 17], [162, 236, 14]])}<path d="M134 190 176 290l-10 12L118 198ZM190 190l-22 50 8 20 30-62Z" fill="#c3cbad"/>
+  <g transform="translate(0 27)">${head}</g>
+  <path d="M68 360c-4-46 6-84 22-104l34 20c-7 14-10 26-8 36l2 48Z" fill="#1d3569"/><g transform="translate(146 300) rotate(-8) scale(.66)"><path class="koma-edge" d="M0-48 31-37 43 53H-43L-31-37Z"/><path class="koma-top" d="M0-50 31-39 43 49H-43L-31-39Z"/><path class="koma-word" d="${GLYPHS['歩']}" transform="translate(0 5) scale(.62)"/></g>
+  <path d="M116 318c16-8 32-5 35 7s-8 20-35 19Z" fill="#5b4036"/><path d="M149 326h-14" stroke="#f8dfc4" stroke-width="3" stroke-linecap="round"/>${wool([[113, 317, 9], [110, 330, 10], [114, 343, 9]])}</svg>`;
 
 // 一句話盡量不從中間斷開
 const sentences = say => say.match(/[^。！？]+[。！？]?/g).map(s => `<span>${esc(s)}</span>`).join('');

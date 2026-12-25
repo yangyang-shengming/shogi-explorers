@@ -1,0 +1,44 @@
+.today { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; align-items: end; padding-bottom: .6rem; }
+.today > div { display: grid; gap: .8rem; }
+.need ul { padding-left: 1.2em; }
+.plan, .lessons { display: grid; gap: .7rem; padding: 0; list-style: none; }
+.plan li.panel { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem 1rem; }
+.plan .panel > div { display: grid; gap: .5rem; }
+.plan .screen { font-weight: 700; color: var(--accent); }
+.talk { display: grid; gap: .3rem; padding-left: 1.2em; }
+.watch { color: var(--soft); }
+.watch b { color: var(--red); }
+.trouble { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .7rem; }
+.trouble dt { font-weight: 800; }
+.lessons li { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: .8rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--line); color: var(--soft); }
+.lessons li.ready { color: var(--ink); }
+.lessons b { font-size: 1.5rem; text-align: center; }
+.lessons span { font-weight: 700; }
+
+/* 上課模式：投影用，字和棋盤盡量大 */
+.teaching .top, .teaching main { display: none; }
+.stage { display: grid; grid-template: "board side" minmax(0, 1fr) "bar bar" auto / minmax(0, 1.25fr) minmax(320px, 1fr); height: 100dvh; background: var(--ground); }
+.stage-board { grid-area: board; align-self: center; --maxh: calc(100dvh - 110px); padding: 0 1rem; }
+.stage-side { grid-area: side; display: grid; align-content: center; gap: 1.1rem; padding: 1.5rem 2.2rem 1.5rem .5rem; overflow: auto; }
+.stage-side h1 { font-size: clamp(2rem, 3.6vw, 3.6rem); }
+.stage-side .screen { font-size: clamp(1.4rem, 2.3vw, 2.3rem); line-height: 1.5; }
+.stage-side .feedback { font-size: clamp(1.2rem, 1.7vw, 1.7rem); line-height: 1.45; min-height: 2.9em; }
+.script { display: grid; gap: .6rem; padding: 1rem 1.2rem; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.stage-bar { grid-area: bar; display: flex; flex-wrap: wrap; gap: .6rem; padding: .7rem 1.2rem; background: var(--panel); border-top: 7px solid var(--accent); }
+.clock { margin-left: auto; min-width: 9.5rem; border-color: transparent; font-variant-numeric: tabular-nums; }
+.clock.over { color: var(--red); }
+.stage-bar [aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+@media (max-width: 860px) {
+  .today { grid-template-columns: 1fr; }
+  .plan li.panel { grid-template-columns: 1fr; }
+  .stage { grid-template: "side" auto "board" 1fr "bar" auto / minmax(0, 1fr); height: auto; min-height: 100dvh; }
+  .stage-side { padding: 1rem; gap: .5rem; }
+  .stage-board { --maxh: 60dvh; padding-bottom: 1rem; }
+}
+@media print {
+  :root, :root[data-theme="dark"] { --ground: #fff; --weave: #fff; --panel: #fff; --ink: #000; --soft: #333; --line: #999; --accent: #000; --red: #000; }
+  body { background: #fff; font-size: 10.5pt; }
+  .top, .row-btns, .noprint { display: none !important; }
+  .panel { break-inside: avoid; padding: .5rem .8rem; }
+  main { padding: 0; gap: .6rem; }
+}

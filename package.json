@@ -1,0 +1,9 @@
+{
+  "name": "shogi-explorers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "node scripts/preview.mjs",
+    "test": "node scripts/check.mjs"
+  }
+}

@@ -1,1 +1,48 @@
-# shogi-explorers
+# 將棋探險隊
+
+日本將棋的教學網站，分成兩個入口：
+
+- **教師站** `teacher/`：教案、照唸稿、上課模式、展示棋盤。
+- **學生站** `play/`：練習題、步兵對決、兩人對下、自己的紀錄。
+
+目前開放第 1 堂「認識棋子、步兵和玉將」。第 2 到第 8 堂只有主題和目標，內容還沒寫。第 1 堂還沒實際試教過。
+
+## 在自己的電腦上看
+
+需要 Node.js 22 或更新版本，不用安裝其他套件。
+
+```bash
+node scripts/preview.mjs
+```
+
+打開 <http://localhost:4174/>。改完後跑檢查：
+
+```bash
+node scripts/check.mjs
+```
+
+## 檔案在哪裡
+
+| 位置 | 內容 |
+| --- | --- |
+| `content/lessons.js` | 題目、教案、照唸稿。教師站和學生站讀同一份 |
+| `shared/rules.js` | 規則。所有頁面都從這裡問能不能走 |
+| `shared/board.js` | 棋盤和駒台，格數可以設定 |
+| `shared/pieces.js` | 棋子圖和走法小點 |
+| `shared/store.js` | 學生紀錄的讀寫和檢查 |
+| `play/duel.js` | 步兵對決的規則和電腦對手 |
+| `docs/rules.md` | 規則的依據，寫教材前先看 |
+
+## 改東西時要記得
+
+- 題目的答案和最少步數由測試重新計算。改了題目就跑一次檢查。
+- 規則只寫在 `shared/rules.js`，頁面不要另外判斷。
+- 棋盤只用 `shared/board.js`，不要在頁面裡另外畫一個。
+- 學生紀錄只存在瀏覽器，名稱以 `shogi-explorers:v1:` 開頭。格式要改就換新版號，並保留讀舊資料的方法。
+- 不要把學生姓名或班級資料放進這個專案，它是公開的。
+- 給孩子看的字用短句。「升變」說成「翻面」，「打入」第一次出現時要解釋。
+
+## 使用的外部素材
+
+- 規則程式 [tsshogi](https://github.com/sunfish-shogi/tsshogi) 2.3.4，MIT 授權，全文在 `vendor/tsshogi/LICENSE`。
+- 毛筆字取自 [Yuji Syuku](https://github.com/Kinutafontfactory/Yuji)，SIL Open Font License 1.1，全文在 `assets/yuji-syuku-OFL.txt`。

@@ -1,0 +1,59 @@
+// 一題練習的棋盤操作。學生站和上課模式共用。
+import { createBoard } from './board.js';
+import { load, snapshot, playSolo, whyNot } from './rules.js';
+import { pickAnswer, puzzleMoves, solved } from '../content/check-puzzle.js';
+
+export function mountPuzzle(root, puzzle, { onMessage = () => {}, onSolved = () => {}, onStep = () => {} } = {}) {
+  let pos = load(puzzle.sfen);
+  let steps = 0;
+  let done = false;
+  let marks = {};
+  const picking = puzzle.kind === 'pick';
+  const answer = picking ? pickAnswer(puzzle) : [];
+  const goals = () => Object.fromEntries((puzzle.kind === 'reach' ? puzzle.goals : []).map(s => [s, 'goal']));
+  const board = createBoard(root, {
+    view: puzzle.view, hands: false, label: puzzle.title,
+    canPick: (s, piece) => !picking && puzzle.kind !== 'quiz' && !done && piece.side === pos.color,
+    targets: s => puzzleMoves(puzzle, pos, s),
+    onTap: picking ? tap : null,
+    onMove(m, { viaDrag }) {
+      playSolo(pos, m.usi);
+      steps += 1;
+      done = solved(puzzle, pos);
+      draw(m, !viaDrag);
+      onStep(steps);
+      if (done) onSolved(steps > puzzle.best ? `${puzzle.yes}你走了 ${steps} 步，最少 ${puzzle.best} 步就能到。` : puzzle.yes);
+      else onMessage(m.capture ? '吃到了，還有一枚。' : '很好，繼續走。', 'info');
+    },
+    onIllegal(from, to) {
+      if (done || puzzle.kind === 'quiz') return;
+      if (from === to) onMessage('這是對方的棋，點自己的棋才能走。', 'no');
+      else onMessage(whyNot(pos, from, to), 'no');
+    },
+  });
+
+  function tap(square) {
+    if (done || marks[square] === 'yes') return true;
+    const piece = snapshot(pos).pieces.find(p => p.sq === square);
+    if (puzzle.answer === 'own' && !piece) { onMessage('這格沒有棋子。', 'info'); return true; }
+    if (puzzle.answer === 'danger' && piece?.side === pos.color) { onMessage('這是玉將現在站的地方。', 'info'); return true; }
+    const right = answer.includes(square);
+    marks = Object.fromEntries(Object.entries(marks).filter(([, v]) => v === 'yes'));
+    marks[square] = right ? 'yes' : 'no';
+    const left = answer.filter(s => marks[s] !== 'yes').length;
+    done = !left;
+    draw();
+    if (done) onSolved(puzzle.yes);
+    else onMessage(right ? `對了！還有 ${left} 個。` : puzzle.no, right ? 'yes' : 'no');
+    return true;
+  }
+
+  function draw(last = null, animate = false) {
+    board.render({ ...snapshot(pos), marks: { ...goals(), ...marks }, last }, { animate: animate && last });
+  }
+  draw();
+  return {
+    reset() { pos = load(puzzle.sfen); steps = 0; done = false; marks = {}; draw(); onStep(0); },
+    destroy: board.destroy,
+  };
+}

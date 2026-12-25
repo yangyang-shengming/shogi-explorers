@@ -39,7 +39,7 @@ node scripts/check.mjs
 | `shared/rules.js` | 規則。所有頁面都從這裡問能不能走 |
 | `shared/board.js` | 棋盤和駒台，格數可以設定 |
 | `shared/pieces.js` | 棋子圖和走法小點 |
-| `shared/sheep.js` | 羊羊老師的臉和表情，還有第 2 堂故事裡抱著棋子的羊 |
+| `shared/sheep.js` | 羊羊老師的臉和表情，還有故事裡抱著棋子的羊 |
 | `shared/store.js` | 學生紀錄的讀寫和檢查 |
 | `play/duel.js` | 小遊戲的擺法、規則和電腦對手 |
 | `docs/rules.md` | 規則的依據，寫教材前先看 |

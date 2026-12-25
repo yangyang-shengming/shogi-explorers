@@ -85,6 +85,6 @@ test('「怎麼用」每個功能都有步驟和說明', () => {
 
 test('故事的每一幕都有畫面，羊抱的棋子和故事說的一樣', () => {
   for (const s of [...STORY, ...GUARDS]) assert.doesNotMatch(scene(s.id), /undefined|NaN/, s.id);
-  const holds = { alone: '玉歩', gold: '金歩', silver: '銀歩', goldgap: '金', silvergap: '銀', argue: '金銀', team: '玉銀金' };
-  for (const s of GUARDS) for (const w of holds[s.id]) assert.ok(scene(s.id).includes(GLYPHS[w]), `${s.title}：${w}`);
+  const holds = { dawn: '歩', same: '歩', elder: '歩', king: '玉歩', step: '歩', meet: '歩', secret: '歩', alone: '玉歩', gold: '金歩', silver: '銀歩', goldgap: '金', silvergap: '銀', argue: '金銀', team: '玉銀金' };
+  for (const s of [...STORY, ...GUARDS]) for (const w of holds[s.id]) assert.ok(scene(s.id).includes(GLYPHS[w]), `${s.title}：${w}`);
 });

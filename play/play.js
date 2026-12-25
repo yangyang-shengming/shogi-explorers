@@ -6,8 +6,9 @@ import { mountMatch } from '../shared/match.js';
 import { mountDuel } from './duel-board.js';
 import { LEVELS } from './duel.js';
 import { BLACK, WHITE } from '../shared/rules.js';
+import { phrase, tidy } from '../shared/phrase.js';
 
-header(document.querySelector('#top'), { base: '../', links: [
+header(document.querySelector('#top'), { home: '../', links: [
   { href: '#practice', name: '第 1 堂練習', tab: 'practice' }, { href: '#duel', name: '步兵對決', tab: 'duel' },
   { href: '#match', name: '兩人對下', tab: 'match' }, { href: '#log', name: '我的紀錄', tab: 'log' }] });
 const main = document.querySelector('main');
@@ -24,12 +25,12 @@ function practice(id) {
   main.innerHTML = `<h1>${LESSONS[0].title}</h1>
     <ol class="chips">${list.map((p, i) => `<li><a href="#practice/${p.id}" ${p === puzzle ? 'aria-current="step"' : ''} class="${store.progress()[p.id] ? 'done' : ''}" aria-label="第 ${i + 1} 題 ${p.title}${store.progress()[p.id] ? '，完成了' : ''}">${i + 1}</a></li>`).join('')}</ol>
     <div class="work"><div class="board-host"></div><section class="panel">
-      <h2>${puzzle.title}</h2><p class="ask-text">${puzzle.say}</p>
+      <h2>${puzzle.title}</h2><p class="ask-text">${phrase(puzzle.say)}</p>
       ${canSpeak ? '<button type="button" class="plain" data-do="speak">唸給我聽</button>' : ''}
       <div class="quiz"></div><p class="feedback" aria-live="polite"></p>
       <div class="row-btns"><button type="button" data-do="again">重來一次</button><a class="button strong next" hidden></a></div></section></div>`;
   const q = s => main.querySelector(s);
-  const tell = (text, tone = 'info') => { const f = q('.feedback'); f.textContent = text; f.dataset.tone = tone; };
+  const tell = (text, tone = 'info') => { const f = q('.feedback'); f.innerHTML = phrase(text); f.dataset.tone = tone; };
   const win = text => {
     tell(text, 'yes');
     const fresh = !store.progress()[puzzle.id];
@@ -50,7 +51,7 @@ function practice(id) {
   const quiz = () => {
     if (puzzle.kind !== 'quiz') return;
     const item = puzzle.asks[ask];
-    q('.quiz').innerHTML = `<p><b>${item.ask}</b></p>${item.options.map((o, i) => `<button type="button" class="option" data-i="${i}">${o}</button>`).join('')}`;
+    q('.quiz').innerHTML = `<p><b>${phrase(item.ask)}</b></p>${item.options.map((o, i) => `<button type="button" class="option" data-i="${i}">${o}</button>`).join('')}`;
   };
   quiz();
   q('.panel').addEventListener('click', e => {
@@ -172,6 +173,7 @@ function route() {
   const page = pages[tab] ? tab : 'practice';
   document.querySelectorAll('.top nav a').forEach(a => (a.dataset.tab === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   pages[page](id);
+  tidy(main);
 }
 addEventListener('hashchange', route);
 route();

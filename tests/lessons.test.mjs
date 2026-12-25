@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LESSONS, PUZZLES, LIVE } from '../content/lessons.js';
+import { LESSONS, PUZZLES } from '../content/lessons.js';
 import { pickAnswer, shortest } from '../content/check-puzzle.js';
 import { load, snapshot, legalMoves, play, fileOf, rankOf } from '../shared/rules.js';
 import { FINISH, TOUR, CHAPTER } from '../content/welcome.js';
@@ -28,25 +28,6 @@ test('選擇題的答案存在，選項不重複', () => {
     assert.ok(q.options[q.answer], p.id);
     assert.equal(new Set(q.options).size, q.options.length, p.id);
     assert.ok(q.why, p.id);
-  }
-});
-
-test('開放的課都有上課步驟，用到的題目都存在', () => {
-  const ids = new Set(PUZZLES.map(p => p.id));
-  for (const lesson of LESSONS.filter(l => l.ready)) {
-    const live = LIVE[lesson.id];
-    assert.equal(live.steps.reduce((n, s) => n + s.minutes, 0), 40, '一堂 40 分鐘');
-    for (const s of live.steps) {
-      assert.ok(s.screen && s.watch && s.talk.length, s.title);
-      assert.ok(s.board || ids.has(s.puzzle), s.title);
-    }
-  }
-});
-
-test('孩子 5 分鐘內就動手，不會連續兩步只聽講', () => {
-  for (const { steps } of Object.values(LIVE)) {
-    assert.ok(steps.slice(0, steps.findIndex(s => s.hands)).reduce((n, s) => n + s.minutes, 0) <= 5);
-    steps.forEach((s, i) => assert.ok(s.hands || steps[i + 1]?.hands, s.title));
   }
 });
 

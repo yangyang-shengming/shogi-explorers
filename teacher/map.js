@@ -1,4 +1,5 @@
 // 第零章「學習地圖導覽」：先看終點，再看 8 堂課和工具。一次只看一頁。
+import { tidy } from '../shared/phrase.js';
 import { LESSONS } from '../content/lessons.js';
 import { CHAPTER, FINISH, AFTER, TOOLS } from '../content/welcome.js';
 import { createBoard } from '../shared/board.js';
@@ -53,6 +54,7 @@ function mountRoad(host) {
     const l = LESSONS.find(x => x.id === id);
     host.querySelectorAll('.stop').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.lesson) === id)));
     host.querySelector('.road-now').innerHTML = `<div><p class="when">第 ${l.id} 堂，${l.ready ? '可以上課' : '教案準備中'}</p><h2>${l.title}</h2><p>${l.goal}</p></div><ul>${l.points.map(p => `<li>${p}</li>`).join('')}</ul>`;
+    tidy(host.querySelector('.road-now'));
   };
   host.onclick = e => { const b = e.target.closest('[data-lesson]'); if (b) show(Number(b.dataset.lesson)); };
   show(1);
@@ -62,7 +64,7 @@ const PAGES = {
   finish: mountFinish,
   after(host) { host.innerHTML = `<dl class="after-list">${AFTER.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`; },
   road: mountRoad,
-  tools(host) { host.innerHTML = `<ul class="tool-list">${TOOLS.map(t => `<li><a href="${t.href}">${t.name}</a><p>${t.about}</p></li>`).join('')}</ul><div class="row-btns"><a class="button strong big" href="#plan">開始備第 1 堂</a><a class="button big" href="#hello">再聽一次介紹</a></div>`; },
+  tools(host) { host.innerHTML = `<ul class="tool-list">${TOOLS.map(t => `<li><a href="${t.href}">${t.name}</a><p>${t.about}</p></li>`).join('')}</ul><div class="row-btns"><a class="button strong big" href="#home">到首頁，準備第 1 堂</a><a class="button big" href="#hello">再聽一次介紹</a></div>`; },
 };
 
 export function mountMap(main) {
@@ -86,6 +88,7 @@ export function mountMap(main) {
     host.className = `map-page map-${page.id}`;
     old.replaceWith(host);
     item = PAGES[page.id](host);
+    tidy(main);
     q('[data-map="prev"]').disabled = i === 0;
     q('[data-map="next"]').hidden = i === CHAPTER.length - 1;
     q('[data-map="next"]').textContent = i < CHAPTER.length - 1 ? `下一頁：${CHAPTER[i + 1].title}` : '';

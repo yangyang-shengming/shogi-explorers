@@ -1,4 +1,5 @@
 // 完整的 9×9 棋盤，兩個人輪流下。學生站拿來對局，教師站拿來展示。
+import { phrase } from './phrase.js';
 import { createBoard } from './board.js';
 import { Record, toKIF, STARTS, BLACK, WHITE, load, snapshot, legalMoves, whyNot, outcome, other } from './rules.js';
 
@@ -35,7 +36,7 @@ export function mountMatch(root, { onFinish = null } = {}) {
       say(from === to ? `現在輪到${SIDE[record.position.color]}。` : whyNot(record.position, from, to));
     },
   });
-  const say = text => { q('.say').textContent = text; };
+  const say = text => { q('.say').innerHTML = phrase(text); };
   function start() {
     record = new Record(load(STARTS.find(s => s.id === q('select').value).sfen));
     end = null;

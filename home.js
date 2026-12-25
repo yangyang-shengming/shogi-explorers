@@ -1,4 +1,5 @@
 import { header } from './shared/site.js';
+import { tidy } from './shared/phrase.js';
 import { brush } from './shared/pieces.js';
 import { GLYPHS } from './shared/glyphs.js';
 
@@ -8,3 +9,4 @@ const slab = text => `<svg class="slab" viewBox="-50 -54 100 110" aria-hidden="t
 document.querySelector('main').innerHTML = `<div class="intro"><h1>${brush('將棋探險隊')}</h1><p class="lead">從認識一枚步兵開始，學會下一盤日本將棋。第 1 堂已經可以上課，後面的還在準備。</p></div>
   <div class="doors"><a class="door" href="teacher/">${slab('老師')}<b>進教師站</b><span>看教案、投影上課、用棋盤示範</span></a>
   <a class="door" href="play/">${slab('學生')}<b>進學生站</b><span>做練習、玩小遊戲、留下自己的紀錄</span></a></div>`;
+tidy(document.querySelector('main'));

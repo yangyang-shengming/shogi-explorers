@@ -1,18 +1,22 @@
 // 導覽：把一個地方打亮，其他先變暗也先按不到，等老師按了再往下走。
 import { TOUR } from '../content/welcome.js';
 import { bubble, face, readOut, hush } from './guide.js';
+import { closeHelp } from './help.js';
 
 const BEFORE = {
   hideScript() { if (!document.querySelector('.script').hidden) document.querySelector('[data-do="script"]').click(); },
+  closeHelp,
 };
 let stop = null;
 export const stopTour = () => stop?.();
 
-export function startTour() {
+// steps：沒給就走完整的一圈。free：發亮的地方可以自由操作；look：只能看，先不要按
+export function startTour(steps = TOUR) {
+  const whole = steps === TOUR;
   stopTour();
   const layer = document.createElement('div');
   layer.className = 'tour';
-  layer.innerHTML = `<div class="tour-light"></div><section class="bubble tour-bubble" role="dialog" aria-label="備課頁導覽">${face()}<div class="tour-text"></div></section>`;
+  layer.innerHTML = `<div class="tour-light"></div><section class="bubble tour-bubble" role="dialog" aria-label="導覽">${face()}<div class="tour-text"></div></section>`;
   document.body.append(layer);
   const light = layer.querySelector('.tour-light');
   const box = layer.querySelector('.tour-bubble');
@@ -22,20 +26,22 @@ export function startTour() {
   let answered = false;
   let passing = false; // 導覽自己按的，不要擋
   let frame = 0;
+  let gone = false;
   let drawn = '';
 
-  const step = () => TOUR[index];
+  const step = () => steps[index];
   const write = (say, go) => {
-    text.innerHTML = `${bubble(say, { go })}<div class="tour-foot">${go ? '' : '<b>按發亮的地方</b>'}<button type="button" class="plain" data-guide="skip">跳過導覽</button><span>${index + 1} / ${TOUR.length}</span></div>`;
+    text.innerHTML = `${bubble(say, { go })}<div class="tour-foot">${go ? '' : '<b>按發亮的地方</b>'}<button type="button" class="plain" data-guide="skip">${whole ? '跳過導覽' : '不看了'}</button><span>${index + 1} / ${steps.length}</span></div>`;
     drawn = '';
   };
   function open(i) {
     hush();
-    if (i >= TOUR.length) return stop();
+    if (i >= steps.length) return stop();
     index = i;
     target = null;
     answered = false;
-    if (location.hash !== `#${step().at}`) location.hash = `#${step().at}`;
+    if (step().before === 'closeHelp') closeHelp();
+    if (step().at && location.hash !== `#${step().at}`) location.hash = `#${step().at}`;
     write(step().say, step().press ? '' : step().go || '知道了');
     if (!step().target) text.querySelector('[data-guide="go"]').focus({ preventScroll: true });
   }
@@ -43,7 +49,7 @@ export function startTour() {
   function follow() {
     frame = requestAnimationFrame(follow);
     if (step().target && !target?.isConnected) {
-      if (location.hash !== `#${step().at}`) { location.hash = `#${step().at}`; return; }
+      if (step().at && location.hash !== `#${step().at}`) { location.hash = `#${step().at}`; return; }
       target = document.querySelector(step().target);
       if (!target?.getClientRects().length) { target = null; return; } // 還沒畫出來
       if (step().before) { passing = true; BEFORE[step().before](); passing = false; }
@@ -87,7 +93,8 @@ export function startTour() {
   function guard(e) {
     if (passing) return;
     const inBox = box.contains(e.target);
-    const inTarget = Boolean(target?.contains(e.target));
+    const inTarget = Boolean(!step().look && target?.contains(e.target));
+    if (step().free && inTarget && e.key !== 'Escape') return;
     if (e.type === 'keydown') {
       const press = e.key === 'Enter' || e.key === ' ' || (inTarget && typeof step().press === 'string' && e.key.startsWith('Arrow'));
       if (e.key === 'Escape') { e.preventDefault(); stop(); } else if (e.key !== 'Tab' && !(press && (inBox || inTarget))) { e.preventDefault(); e.stopPropagation(); }
@@ -110,12 +117,13 @@ export function startTour() {
     const { press, after } = step();
     if (answered || (typeof press === 'string' && !e.target.closest(press))) return;
     answered = true;
-    setTimeout(() => { if (!stop) return; if (after) { write(after, '知道了'); text.querySelector('[data-guide="go"]').focus({ preventScroll: true }); } else open(index + 1); });
+    setTimeout(() => { if (gone) return; if (after) { write(after, '知道了'); text.querySelector('[data-guide="go"]').focus({ preventScroll: true }); } else open(index + 1); });
   }
   const events = ['click', 'pointerdown', 'keydown'];
   events.forEach(n => addEventListener(n, guard, true));
   stop = () => {
     stop = null;
+    gone = true;
     hush();
     cancelAnimationFrame(frame);
     events.forEach(n => removeEventListener(n, guard, true));

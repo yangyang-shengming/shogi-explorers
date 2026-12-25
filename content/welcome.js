@@ -1,5 +1,5 @@
 // 入口的所有文字：封面、導覽、第零章。要做別種棋的入口，換掉這一份就好。
-export const HOST = '楊洋老師';
+export const HOST = '羊羊老師';
 
 export const HELLO = [
   { say: `嗨，你好！我是${HOST}。歡迎踏上將棋的旅程。`, go: '你好' },

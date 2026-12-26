@@ -38,3 +38,14 @@ export function speak(text) {
 }
 
 export const day = iso => new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+
+// 提示貼在畫面底部。蓋到棋盤，或自己還露不出來時，往下捲一點，讓棋盤和提示都看得到
+export function clearTell(root) {
+  const el = root.querySelector('.tell');
+  if (getComputedStyle(el).position !== 'sticky') return;
+  const tell = el.getBoundingClientRect();
+  const board = root.querySelector('.board-host').getBoundingClientRect();
+  const beside = tell.left >= board.right;
+  const top = Math.min(beside ? tell.bottom - innerHeight : board.bottom + 8 - tell.top, board.top - 8);
+  if (top > 1) scrollBy(0, top); // 不做動畫：手機在捲動時會吃掉孩子的下一次點按
+}

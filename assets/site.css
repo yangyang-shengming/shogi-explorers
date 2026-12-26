@@ -114,8 +114,12 @@ main > * { min-width: 0; }
 
 /* 棋盤加側欄 */
 .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 370px); gap: 1.4rem; align-items: start; }
-.work > .panel { display: grid; gap: .9rem; }
-.work > .panel > .plain { justify-self: start; margin-left: -.6em; }
+.work > .panel { display: flex; flex-direction: column; gap: .9rem; }
+.task, .tell { display: grid; gap: .9rem; }
+/* 有話要說時，提示不會掉出畫面 */
+.tell:has(p:not(:empty)) { position: sticky; top: 0; bottom: 0; z-index: 10; background: var(--panel); box-shadow: 0 -5px 5px var(--panel); }
+.task button, .task input, .task select { scroll-margin-bottom: 12rem; }
+.task > .plain { justify-self: start; margin-left: -.6em; }
 .work .board-host { --maxh: max(400px, 100dvh - 275px); }
 .ask-text { font-size: 1.15rem; }
 
@@ -168,7 +172,22 @@ main > * { min-width: 0; }
 .empty-log { padding: 2rem 0; }
 
 @media (max-width: 860px) {
-  .work, .log-tools { grid-template-columns: minmax(0, 1fr); }
+  .log-tools { grid-template-columns: minmax(0, 1fr); }
+}
+/* 手機橫著拿：棋盤一眼看得完，文字放右邊 */
+@media (max-height: 499px) {
+  .work { grid-template-columns: minmax(0, 1fr) minmax(270px, 340px); gap: 1rem; }
+  .work .board-host { --maxh: calc(100dvh - 16px); }
+}
+/* 手機和平板直著拿：棋盤、題目、提示排成一直條，提示貼在畫面底部，看著棋盤也讀得到 */
+@media (max-width: 860px) and (min-height: 500px), (max-width: 600px) {
+  .work { display: flex; flex-direction: column; align-items: stretch; }
+  .work > .panel { display: contents; }
+  .work > .panel > div { padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .work > .panel > .tell { gap: .5rem; padding-block: .7rem; }
+  .work > .panel > .tell:has(p:not(:empty)) { top: auto; border-top: 4px solid var(--accent); box-shadow: 0 -6px 16px #0003; }
+  .tell p { min-height: 0; line-height: 1.45; }
+  .tell p:empty { display: none; }
   .work .board-host { --maxh: 74dvh; }
 }
 @media (max-width: 560px) {

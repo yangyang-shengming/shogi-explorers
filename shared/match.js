@@ -1,6 +1,7 @@
 // 完整的 9×9 棋盤，兩個人輪流下。學生站拿來對局，教師站拿來展示。
 import { phrase } from './phrase.js';
 import { createBoard } from './board.js';
+import { clearTell } from './site.js';
 import { Record, toKIF, STARTS, BLACK, WHITE, load, snapshot, legalMoves, whyNot, outcome, other } from './rules.js';
 
 const SIDE = { [BLACK]: '下方', [WHITE]: '上方' };
@@ -11,11 +12,11 @@ export const endText = end => ({
 
 export function mountMatch(root, { onFinish = null } = {}) {
   root.innerHTML = `<div class="work"><div class="board-host"></div><aside class="panel match-side">
-    <p class="turn" aria-live="polite"></p><p class="say" aria-live="polite"></p>
-    <div class="row-btns"><button type="button" data-do="undo">退一步</button><button type="button" data-do="resign">我輸了</button><button type="button" data-do="new" class="strong">重新開始</button></div>
+    <div class="tell"><p class="turn" aria-live="polite"></p><p class="say" aria-live="polite"></p></div>
+    <div class="task"><div class="row-btns"><button type="button" data-do="undo">退一步</button><button type="button" data-do="resign">我輸了</button><button type="button" data-do="new" class="strong">重新開始</button></div>
     <label>開局 <select>${STARTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
     <p class="hint">讓子時，上方少幾枚棋，由上方先走。</p>
-    <h3>走過的棋</h3><ol class="moves"></ol>
+    <h3>走過的棋</h3><ol class="moves"></ol></div>
     <div class="after"></div></aside></div>`;
   const q = s => root.querySelector(s);
   let record;
@@ -30,10 +31,12 @@ export function mountMatch(root, { onFinish = null } = {}) {
       say('');
       draw(m, !viaDrag);
       if (end) finish();
+      clearTell(root);
     },
     onIllegal(from, to) {
       if (end) return;
       say(from === to ? `現在輪到${SIDE[record.position.color]}。` : whyNot(record.position, from, to));
+      clearTell(root);
     },
   });
   const say = text => { q('.say').innerHTML = phrase(text); };

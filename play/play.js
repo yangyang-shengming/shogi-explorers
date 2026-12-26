@@ -1,4 +1,4 @@
-import { header, store, esc, speak, canSpeak, day } from '../shared/site.js';
+import { header, store, esc, speak, canSpeak, day, clearTell } from '../shared/site.js';
 import { pieceSVG } from '../shared/pieces.js';
 import { face } from '../shared/sheep.js';
 import { HOST } from '../content/welcome.js';
@@ -34,13 +34,13 @@ function practice(id) {
   const index = list.indexOf(puzzle);
   main.innerHTML = `${tabs('選一堂', READY.map(l => ({ href: `#practice/${(PUZZLES.find(p => p.lesson === l.id && !store.progress()[p.id]) || PUZZLES.find(p => p.lesson === l.id)).id}`, name: `第 ${l.id} 堂`, on: l === lesson, done: solvedAll(l.id) })))}<h1>${lesson.title}</h1>
     <ol class="chips">${list.map((p, i) => `<li><a href="#practice/${p.id}" ${p === puzzle ? 'aria-current="step"' : ''} class="${store.progress()[p.id] ? 'done' : ''}" aria-label="第 ${i + 1} 題 ${p.title}${store.progress()[p.id] ? '，完成了' : ''}">${i + 1}</a></li>`).join('')}</ol>
-    <div class="work"><div class="board-host"></div><section class="panel">
+    <div class="work"><div class="board-host"></div><section class="panel"><div class="task">
       <h2>${puzzle.title}</h2><div class="asker"><span class="asker-face">${face('ask')}</span><div><p class="host-name">${HOST}</p><p class="ask-text">${phrase(puzzle.say)}</p></div></div>
       ${canSpeak ? '<button type="button" class="plain" data-do="speak">唸給我聽</button>' : ''}
-      <div class="quiz"></div><p class="feedback" aria-live="polite"></p>
-      <div class="row-btns"><button type="button" data-do="again">重來一次</button><a class="button strong next" hidden></a></div></section></div>`;
+      <div class="quiz"></div></div>
+      <div class="tell"><p class="feedback" aria-live="polite"></p><div class="row-btns"><button type="button" data-do="again">重來一次</button><a class="button strong next" hidden></a></div></div></section></div>`;
   const q = s => main.querySelector(s);
-  const tell = (text, tone = 'info') => { const f = q('.feedback'); f.innerHTML = phrase(text); f.dataset.tone = tone; q('.asker-face').innerHTML = face(MOOD[tone]); };
+  const tell = (text, tone = 'info') => { const f = q('.feedback'); f.innerHTML = phrase(text); f.dataset.tone = tone; q('.asker-face').innerHTML = face(MOOD[tone]); clearTell(main); };
   const win = text => {
     const fresh = !store.progress()[puzzle.id];
     const saved = store.done(puzzle.id);
@@ -56,6 +56,7 @@ function practice(id) {
     next.textContent = after ? '下一題' : `去玩${game.name}`;
     next.href = after ? `#practice/${after.id}` : `#duel/${game.id}`;
     next.focus({ preventScroll: true });
+    clearTell(main); // 多了一顆按鈕，提示會變高
   };
   if (puzzle.sfen) live = mountPuzzle(q('.board-host'), puzzle, { onMessage: tell, onSolved: win });
   else q('.board-host').innerHTML = `<div class="bow">${pieceSVG('king')}${pieceSVG('king')}</div>`;
@@ -89,11 +90,11 @@ function practice(id) {
 function duel(id) {
   const game = Object.hasOwn(GAMES, id) ? GAMES[id] : GAMES.pawn;
   main.innerHTML = `${tabs('選遊戲', Object.values(GAMES).map(g => ({ href: `#duel/${g.id}`, name: g.name, on: g === game })))}<h1>${game.name}</h1><p class="lead">${game.about}不能翻面，吃到的棋先放在駒台上。</p>
-    <div class="work"><div class="board-host"></div><section class="panel">
+    <div class="work"><div class="board-host"></div><section class="panel"><div class="task">
       <fieldset class="foes"><legend>跟誰玩</legend>${LEVELS.map((l, i) => `<label><input type="radio" name="foe" value="${l.id}" ${i ? '' : 'checked'}><b>${l.name}</b><span>${l.about}</span></label>`).join('')}<label><input type="radio" name="foe" value="two"><b>兩個人玩</b><span>輪流用同一台裝置。</span></label></fieldset>
       <button type="button" class="strong" data-do="toss">擲步兵，開始</button>
-      <div class="toss" aria-live="polite"></div>
-      <p class="turn" aria-live="polite"></p><p class="say" aria-live="polite"></p><div class="after"></div></section></div>`;
+      <div class="toss" aria-live="polite"></div></div>
+      <div class="tell"><p class="turn" aria-live="polite"></p><p class="say" aria-live="polite"></p></div><div class="after"></div></section></div>`;
   const q = s => main.querySelector(s);
   const begin = (first, foe) => {
     live?.destroy();
@@ -101,8 +102,8 @@ function duel(id) {
     q('.say').textContent = '';
     live = mountDuel(q('.board-host'), {
       game, opponent: foe, first,
-      onMessage: t => { q('.say').textContent = t; },
-      onStatus: s => { q('.say').textContent = ''; q('.turn').textContent = s.end ? '' : `${s.thinking ? `${s.names[s.turn]}在想…` : `輪到${s.names[s.turn]}`}（${s.names[BLACK]} ${s.score[BLACK]} 枚，${s.names[WHITE]} ${s.score[WHITE]} 枚）`; },
+      onMessage: t => { q('.say').textContent = t; clearTell(main); },
+      onStatus: s => { q('.say').textContent = ''; q('.turn').textContent = s.end ? '' : `${s.thinking ? `${s.names[s.turn]}在想…` : `輪到${s.names[s.turn]}`}（${s.names[BLACK]} ${s.score[BLACK]} 枚，${s.names[WHITE]} ${s.score[WHITE]} 枚）`; clearTell(main); },
       onFinish(s) {
         const score = `${s.score[BLACK]} 比 ${s.score[WHITE]}`;
         const text = s.end.winner === null ? `平手，${score}` : foe ? `${s.end.winner === BLACK ? '贏了' : '輸了'}，${score}` : `${s.names[s.end.winner]}贏了，${score}`;

@@ -35,7 +35,7 @@ export function mountMatch(root, { onFinish = null } = {}) {
     },
     onIllegal(from, to) {
       if (end) return;
-      say(from === to ? `現在輪到${SIDE[record.position.color]}。` : whyNot(record.position, from, to));
+      say(from === to ? `這是${SIDE[other(record.position.color)]}的棋，現在輪到${SIDE[record.position.color]}。` : whyNot(record.position, from, to));
       clearTell(root);
     },
   });

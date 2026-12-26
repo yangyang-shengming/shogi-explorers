@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LESSONS, PUZZLES } from '../content/lessons.js';
-import { pickAnswer, puzzleMoves, shortest, solved } from '../content/check-puzzle.js';
+import { pickAnswer, pickText, puzzleMoves, shortest, solved, stepText } from '../content/check-puzzle.js';
 import { load, snapshot, legalMoves, play, playSolo, fileOf, rankOf } from '../shared/rules.js';
 import { FINISH, TOUR, CHAPTER } from '../content/welcome.js';
 
@@ -41,7 +41,41 @@ test('選擇題的答案存在，選項不重複', () => {
     assert.ok(q.options[q.answer], p.id);
     assert.equal(new Set(q.options).size, q.options.length, p.id);
     assert.ok(q.why, p.id);
+    // 每個選錯的都有自己的線索，而且不直接說出答案
+    const wrong = q.options.map((_, i) => i).filter(i => i !== q.answer);
+    assert.deepEqual(Object.keys(q.no).map(Number), wrong, `${p.id} ${q.ask}`);
+    assert.equal(new Set(Object.values(q.no)).size, wrong.length, q.ask);
+    for (const i of wrong) assert.ok(!q.no[i].includes(q.options[q.answer]), q.no[i]);
   }
+});
+
+test('走到更近才說很好，繞遠了就說最少還要幾步，而且數字是對的', () => {
+  let detours = 0;
+  for (const p of PUZZLES.filter(x => x.kind === 'reach' || x.kind === 'take')) for (const m of puzzleMoves(p, load(p.sfen))) {
+    const pos = load(p.sfen);
+    playSolo(pos, m.usi);
+    if (solved(p, pos)) continue;
+    const left = shortest(p, pos.sfen);
+    const text = stepText(m, p.best, left);
+    assert.ok(Number.isFinite(left), `${p.id} ${m.usi} 走進死路`);
+    if (m.capture) assert.match(text, /還有一枚/);
+    else if (left === p.best - 1) assert.equal(text, '很好，繼續走。', `${p.id} ${m.usi}`);
+    else { detours += 1; assert.match(text, new RegExp(`繞遠了.*還要 ${left} 步`), `${p.id} ${m.usi}`); }
+  }
+  assert.equal(detours, 24);
+});
+
+test('點錯格子時，隔壁的和太遠的說得不一樣', () => {
+  const say = (id, square) => { const p = PUZZLES.find(x => x.id === id); return pickText(p, load(p.sfen), square); };
+  assert.match(say('2-1', '4g'), /斜後面/);
+  assert.match(say('2-1', '5d'), /太遠/);
+  assert.match(say('2-3', '4f'), /旁邊/);
+  assert.match(say('2-3', '5g'), /直直後退/);
+  assert.match(say('2-3', '7h'), /太遠/);
+  assert.match(say('1-6', '4e'), /沒關係/);
+  assert.match(say('1-6', '7h'), /太遠/);
+  assert.match(say('2-8', '4h'), /沒關係/);
+  assert.match(say('1-1', '4g'), /尖頭朝著你/);
 });
 
 test('學習地圖的最後一步只有一個答案', () => {

@@ -97,6 +97,30 @@ export function playSolo(pos, usi) {
   return move;
 }
 
+// 走法不對：照這枚棋自己的走法，說哪裡不行。
+function wrongWay(piece, from, target, taking) {
+  const ahead = (from.rank - target.rank) * (piece.color === BLACK ? 1 : -1); // 往前幾格，負的是後退
+  const side = Math.abs(from.file - target.file);
+  const name = NAMES[piece.type];
+  const straight = !ahead || !side;
+  const far = Math.max(Math.abs(ahead), side) > 1 && `太遠了，${name}一次只能走一格。`;
+  const blocked = `中間有棋擋住，${name}跳不過去。`;
+  switch (piece.type) {
+    case 'pawn':
+      if (!side) return ahead < 0 ? '步兵不會後退，只能往前走一格。' : far;
+      return taking && !far ? '步兵只吃得到正前方那一格。' : '步兵只能往正前方走一格。';
+    case 'silver': return far || (ahead ? '銀將不能直直後退。' : '銀將不能走旁邊。');
+    case 'gold': return far || '金將不能走斜後面。';
+    case 'lance': return side || ahead < 0 ? '香車只能一直往前走。' : blocked;
+    case 'knight': return '桂馬要往前兩格，再往左或往右一格。';
+    case 'rook': return straight ? blocked : '飛車只能走直的和橫的。';
+    case 'bishop': return Math.abs(ahead) === side ? blocked : '角行只能走斜的。';
+    case 'dragon': return straight ? blocked : '龍王走直的和橫的，斜斜的只能走一格。';
+    case 'horse': return Math.abs(ahead) === side ? blocked : '龍馬走斜的，直的和橫的只能走一格。';
+    default: return far || `${name}的走法和金將一樣，不能走斜後面。`;
+  }
+}
+
 // 走不過去的時候，講得出是哪一條規則。
 export function whyNot(pos, source, to) {
   const target = Square.newByUSI(to);
@@ -132,7 +156,7 @@ export function whyNot(pos, source, to) {
   if (move && (trial.isValidMove(move) || trial.isValidMove(move.withPromote()))) {
     return pos.checked ? '玉將正在被將軍，要先救玉將。' : '這枚棋一走開，玉將就會被吃掉。';
   }
-  return `${NAMES[piece.type]}不能走到那裡。`;
+  return wrongWay(piece, from, target, Boolean(there));
 }
 
 // 匯出 KIF 棋譜，最後一行寫上怎麼結束。原本的 record 不會變。

@@ -70,3 +70,24 @@ test('棋譜最後寫得出怎麼結束，匯出後原本的棋局不變', () =>
   mate.append(mate.position.createMoveByUSI('G*5b'));
   assert.match(toKIF(mate, outcome(mate)), /詰み/);
 });
+
+test('走錯時照那枚棋的走法說原因，上方下方都說對', () => {
+  const at = (letter, extra = {}) => {
+    const g = Array.from({ length: 9 }, () => Array(9).fill('1'));
+    for (const [square, p] of Object.entries({ '5e': letter, ...extra })) g[square.charCodeAt(1) - 97][9 - Number(square[0])] = p;
+    return g.map(r => r.join('').replace(/1+/g, m => String(m.length))).join('/');
+  };
+  const flip = s => `${10 - Number(s[0])}${String.fromCharCode(202 - s.charCodeAt(1))}`;
+  const swap = p => (p === p.toUpperCase() ? p.toLowerCase() : p.toUpperCase());
+  for (const [letter, to, text, extra = {}] of [
+    ['P', '5f', '步兵不會後退'], ['P', '5c', '太遠了'], ['P', '4d', '正前方走一格'], ['P', '4d', '只吃得到正前方', { '4d': 'p' }],
+    ['G', '4f', '金將不能走斜後面'], ['G', '5c', '太遠了，金將'], ['S', '4e', '銀將不能走旁邊'], ['S', '5f', '銀將不能直直後退'], ['S', '3g', '太遠了，銀將'],
+    ['R', '5b', '中間有棋擋住，飛車', { '5c': 'P' }], ['R', '4d', '飛車只能走直的和橫的'], ['B', '2b', '中間有棋擋住，角行', { '3c': 'p' }], ['B', '5d', '角行只能走斜的'],
+    ['L', '5b', '中間有棋擋住，香車', { '5d': 'p' }], ['L', '5f', '香車只能一直往前'], ['L', '4e', '香車只能一直往前'], ['N', '5d', '桂馬要往前兩格'],
+    ['+R', '3c', '斜斜的只能走一格'], ['+B', '5c', '直的和橫的只能走一格'], ['+P', '4f', 'と金的走法和金將一樣'], ['+S', '5c', '太遠了，成銀'],
+  ]) {
+    assert.ok(whyNot(load(`${at(letter, extra)} b - 1`), '5e', to).includes(text), `下方 ${letter} ${to}`);
+    const other = Object.fromEntries(Object.entries(extra).map(([s, p]) => [flip(s), swap(p)]));
+    assert.ok(whyNot(load(`${at(swap(letter), other)} w - 1`), '5e', flip(to)).includes(text), `上方 ${letter} ${flip(to)}`);
+  }
+});

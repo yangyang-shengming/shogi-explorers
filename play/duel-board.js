@@ -1,6 +1,6 @@
 // 小遊戲的棋盤：可以對電腦，也可以兩個人輪流。
 import { createBoard } from '../shared/board.js';
-import { snapshot, play, whyNot, BLACK, WHITE } from '../shared/rules.js';
+import { snapshot, play, whyNot, other, BLACK, WHITE } from '../shared/rules.js';
 import { DUEL, GAMES, duelStart, duelMoves, duelResult, choose, taken } from './duel.js';
 
 export function mountDuel(root, { game = GAMES.pawn, opponent = null, first = BLACK, onStatus = () => {}, onFinish = () => {}, onMessage = () => {} } = {}) {
@@ -19,12 +19,12 @@ export function mountDuel(root, { game = GAMES.pawn, opponent = null, first = BL
     onMove: (m, { viaDrag }) => step(m, !viaDrag),
     onIllegal(from, to) {
       if (end) return;
-      if (from === to) onMessage(human(pos.color) ? `現在輪到${names[pos.color]}。` : '等對方走完。');
+      if (from === to) onMessage(!human(pos.color) ? '等對方走完。' : opponent ? `這枚的尖頭朝著你，是${names[WHITE]}的棋。點自己的棋才能走。` : `這是${names[other(pos.color)]}的棋，現在輪到${names[pos.color]}。`);
       else onMessage(pos.checked ? '玉將快被吃掉了，要先救玉將。' : whyNot(pos, from, to));
     },
   });
 
-  function status() { return { turn: pos.color, names, score: { [BLACK]: taken(pos, BLACK), [WHITE]: taken(pos, WHITE) }, end, thinking: !end && !human(pos.color) }; }
+  function status() { return { turn: pos.color, names, score: { [BLACK]: taken(pos, BLACK), [WHITE]: taken(pos, WHITE) }, end, thinking: !end && !human(pos.color), danger: !end && human(pos.color) && pos.checked }; }
   function draw(last = null, animate = false) { board.render({ ...snapshot(pos), last }, { animate: animate && last }); }
   function step(m, animate) {
     play(pos, m.usi);

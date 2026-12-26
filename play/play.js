@@ -75,7 +75,7 @@ function practice(id) {
     const option = e.target.closest('.option');
     if (!option) return;
     const item = puzzle.asks[ask];
-    if (Number(option.dataset.i) !== item.answer) { option.disabled = true; option.classList.add('wrong'); tell('不是這個，再想一想。', 'no'); return; }
+    if (Number(option.dataset.i) !== item.answer) { option.disabled = true; option.classList.add('wrong'); tell(item.no[option.dataset.i], 'no'); return; }
     main.querySelectorAll('.option').forEach(b => { b.disabled = true; });
     option.classList.add('right');
     if (ask + 1 < puzzle.asks.length) {
@@ -102,19 +102,20 @@ function duel(id) {
     q('.say').textContent = '';
     live = mountDuel(q('.board-host'), {
       game, opponent: foe, first,
-      onMessage: t => { q('.say').textContent = t; clearTell(main); },
-      onStatus: s => { q('.say').textContent = ''; q('.turn').textContent = s.end ? '' : `${s.thinking ? `${s.names[s.turn]}在想…` : `輪到${s.names[s.turn]}`}（${s.names[BLACK]} ${s.score[BLACK]} 枚，${s.names[WHITE]} ${s.score[WHITE]} 枚）`; clearTell(main); },
+      onMessage: say,
+      onStatus: s => { q('.say').textContent = ''; q('.turn').innerHTML = s.end ? '' : phrase(`${s.thinking ? `${s.names[s.turn]}在想…` : `輪到${s.names[s.turn]}${s.danger ? '，玉將有危險！' : ''}`}（${s.names[BLACK]} ${s.score[BLACK]} 枚，${s.names[WHITE]} ${s.score[WHITE]} 枚）`); q('.turn').classList.toggle('alert', s.danger); clearTell(main); },
       onFinish(s) {
         const score = `${s.score[BLACK]} 比 ${s.score[WHITE]}`;
         const text = s.end.winner === null ? `平手，${score}` : foe ? `${s.end.winner === BLACK ? '贏了' : '輸了'}，${score}` : `${s.names[s.end.winner]}贏了，${score}`;
-        q('.turn').textContent = `${howEnded(s)}${text}。${foe && s.end.winner === WHITE ? '說一聲「我輸了」，再來一盤吧。' : '別忘了說「謝謝指教」。'}`;
+        q('.turn').innerHTML = phrase(`${howEnded(s)}${text}。${foe && s.end.winner === WHITE ? '說一聲「我輸了」，再來一盤吧。' : '別忘了說「謝謝指教」。'}`);
         noteBox(q('.after'), store.add({ kind: 'duel', title: `${game.name}：${foe ? `對${foe.name}` : '兩個人玩'}`, result: text }));
       },
     });
   };
   const chosen = () => LEVELS.find(l => l.id === q('[name=foe]:checked').value) || null;
-  live = mountDuel(q('.board-host'), { game, opponent: null });
-  q('.turn').textContent = '選好對手，再擲步兵決定誰先走。先在盤上試走也可以。';
+  const say = t => { q('.say').innerHTML = phrase(t); clearTell(main); };
+  live = mountDuel(q('.board-host'), { game, onMessage: say, onStatus: () => { q('.say').textContent = ''; } });
+  q('.turn').innerHTML = phrase('選好對手，再擲步兵決定誰先走。先在盤上試走也可以。');
   q('[data-do="toss"]').addEventListener('click', () => {
     const faces = Array.from({ length: 5 }, () => Math.random() < .5);
     const up = faces.filter(Boolean).length;

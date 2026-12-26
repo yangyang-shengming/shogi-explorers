@@ -48,7 +48,7 @@ export function mountLive(stage, { onExit, onHelp }) {
     tell('');
     q('[data-do="reset"]').disabled = !(v.puzzle || v.duel);
     if (v.puzzle) item = mountPuzzle(host, PUZZLES.find(p => p.id === v.puzzle), { onMessage: tell, onSolved: t => tell(t, 'yes') });
-    else if (v.duel) item = mountDuel(host, { game: GAMES[v.duel], onMessage: t => tell(t, 'no'), onStatus: s => tell(`輪到${s.names[s.turn]}`), onFinish: s => tell(`${howEnded(s)}${s.end.winner ? `${s.names[s.end.winner]}贏了！` : '平手！'}`, 'yes') });
+    else if (v.duel) item = mountDuel(host, { game: GAMES[v.duel], onMessage: t => tell(t, 'no'), onStatus: s => tell(`輪到${s.names[s.turn]}${s.danger ? '，玉將有危險！' : ''}`), onFinish: s => tell(`${howEnded(s)}${s.end.winner ? `${s.names[s.end.winner]}贏了！` : '平手！'}`, 'yes') });
     else if (v.board) { item = createBoard(host, { label: v.board.label, hands: false, ...(v.board.view && { view: v.board.view }) }); item.render(snapshot(load(v.board.sfen))); } else host.innerHTML = v.host ? portrait() : v.scene ? scene(v.scene) : v.list ? rulesList(v.list) : v.call ? callBoard(v.call) : v.ways ? waysBoard(v.ways) : '<p class="big-clock"></p>';
   }
   function open(i) {
